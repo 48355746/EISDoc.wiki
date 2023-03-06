@@ -14,3 +14,15 @@
 `$("#jqgridId").getCellValue(1,colName,true)`
 * 设置jqgrid单元格值，rowid行id，colName列名，colVaule值：参照值格式{refId:"",refName:""},普通值value
 `$("#jqgridId").setCellValue(1,colName,colValue)`
+* 隐藏子表(gridid不带grid-)
+`$.hideSubTable("gridid")`
+* 显示子表(gridid不带grid-)
+`$.showSubTable("gridId")`
+* 设置不可编辑
+`$("#CtrlId").disabled()`
+* 取消不可编辑
+`$("#CtrlId").undisabled()`
+* 设置只读
+`$("#CtrlId").readonly();`
+* 取消只读
+`$("#CtrlId").unreadonly();`
