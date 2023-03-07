@@ -26,3 +26,7 @@
 `$("#CtrlId").readonly();`
 * 取消只读
 `$("#CtrlId").unreadonly();`
+* 添加必填校验规则
+`$("#CtrlId").addRequiredRule("此控件必填");`
+* 移除校验规则
+`$("#CtrlId").removeValidationRule();`
