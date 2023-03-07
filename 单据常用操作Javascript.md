@@ -9,7 +9,7 @@
 * 获取jqgrid的总记录数
 `$("#jqgridId").records()`
 * 求jqgrid某列的合计
-`$("#jqgridId").sum(colName1)`
+`var sums= $("#grid-tmtravelbudget").sum("col1", "col2",...)`返回值：sums.col1,sums.col2;
 * 获取jqgrid单元格值，rowid行id，colName列名，isRef是否为参照true是，false不是
 `$("#jqgridId").getCellValue(1,colName,true)`
 * 设置jqgrid单元格值，rowid行id，colName列名，colVaule值：参照值格式{refId:"",refName:""},普通值value
