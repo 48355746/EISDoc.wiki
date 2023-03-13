@@ -19,7 +19,27 @@
 * ShowableCols 设置可见字段
 * DefaultData 
 ### 举例
-`{ ctrlId: 'grid-handover', fid: fid, tableName: 'EmpResignHandover', colNames: "Id,Fid,Ts,Remark,FileContent,EmpUid,DeptUid,EmpCode,EntryDate,LeaveDate,FixedAssetsNum,FixedAssetsNum,WorkHandover,	Docoment,ResignedAssetsBeUsed,OtherOfDept,HandoverPersonDept,HandoverPersonDeptConfirm,LeaderDeptConfirm", formStatus: 'edit', readonlyCols: ["HandoverPersonDept", "WorkHandover", "Docoment", "ResignedAssetsBeUsed", "OtherOfDept", "HandoverPersonDept", "HandoverPersonDeptConfirm"], hiddenCols: ["LeaderDeptConfirm"] }`
+```
+{
+    "ctrlId": "grid-handover", 
+    "fid": "", 
+    "tableName": "EmpResignHandover", 
+    "colNames": "Id,Fid,Ts,Remark,FileContent,EmpUid,DeptUid,EmpCode,EntryDate,LeaveDate,FixedAssetsNum,FixedAssetsNum,WorkHandover,	Docoment,ResignedAssetsBeUsed,OtherOfDept,HandoverPersonDept,HandoverPersonDeptConfirm,LeaderDeptConfirm", 
+    "formStatus": "edit", 
+    "readonlyCols": [
+        "HandoverPersonDept", 
+        "WorkHandover", 
+        "Docoment", 
+        "ResignedAssetsBeUsed", 
+        "OtherOfDept", 
+        "HandoverPersonDept", 
+        "HandoverPersonDeptConfirm"
+    ], 
+    "hiddenCols": [
+        "LeaderDeptConfirm"
+    ]
+}
+```
 
 # 确认框，展示页面信息进行确认
 * `$.confirmDialog(title, url, data, okCalllback)`
