@@ -36,3 +36,22 @@
 * `$("#CtrlId").addRequiredRule("此控件必填");`
 # 移除校验规则
 * `$("#CtrlId").removeValidationRule();`
+
+
+***
+# 单据操作常用事件
+## billOnBeforeSubmitEvent 提交前校验事件，常用于校验单据。false 不通过。
+```
+$(document).off("billOnBeforeSubmitEvent").on("billOnBeforeSubmitEvent", function () {
+    return checkAmount();
+})
+```
+
+## billOnShowEvent 单据弹出后事件，常用于初始化。
+
+```
+$(document).off("billOnShowEvent").on("billOnShowEvent", function () {
+    setSubGridValid();
+})
+```
+
