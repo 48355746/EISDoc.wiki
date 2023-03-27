@@ -1,41 +1,82 @@
 #  隐藏表单中的控件
-* `$("#CtrlId").hideCell()`
+```
+$("#CtrlId").hideCell()
+```
 # 显示表单中控件
-* `$*("#CtrlId").showCell()`
+```
+$*("#CtrlId").showCell()
+```
 # 隐藏jqgrid列
-* `$("#jqgridId").hideGridCol("colName1","colName2",...)`
+```
+$("#jqgridId").hideGridCol("colName1","colName2",...)
+```
 # 显示jqgrid列
-* `$("#jqgridId").showGridCol("colName1","colName2",...)`
+```
+$("#jqgridId").showGridCol("colName1","colName2",...)
+```
+# 获取jqgrid所有rowid
+```
+$("#jqgridId").getAllRowids();
+```
+# 获取jqgrid的行号
+```
+$("#jqgridId").getRowNum(rowid);
+```
 # 获取jqgrid的总记录数
-* `$("#jqgridId").records()`
+```
+$("#jqgridId").records()
+```
 # 求jqgrid某列的合计
-* `var sums= $("#grid-tmtravelbudget").sum("col1", "col2",...)`返回值：sums.col1,sums.col2;
+```
+var sums= $("#grid-tmtravelbudget").sum("col1", "col2",...)
+```
+返回值：sums.col1,sums.col2;
 # 获取jqgrid单元格值
-* `$("#jqgridId").getCellValue(rowid,colName,isRef)`
+```
+$("#jqgridId").getCellValue(rowid,colName,isRef)
+```
 1. rowid行id，
 1. colName列名，
 1. isRef是否为参照true是，false不是
 # 设置jqgrid单元格值
-* `$("#jqgridId").setCellValue(rowid,colName,colValue)`
+```
+$("#jqgridId").setCellValue(rowid,colName,colValue)
+```
 1. rowid行id，
 1. colName列名，
 1. colVaule值：参照值格式{refId:"",refName:""},普通值value
 # 隐藏子表(gridid不带grid-)
-* `$.hideSubTable("gridid")`
+```
+$.hideSubTable("gridid")
+```
 # 显示子表(gridid不带grid-)
-* `$.showSubTable("gridId")`
+```
+$.showSubTable("gridId")
+```
 # 设置不可编辑
-* `$("#CtrlId").disabled()`
+```
+$("#CtrlId").disabled()
+```
 # 取消不可编辑
-* `$("#CtrlId").undisabled()`
+```
+$("#CtrlId").undisabled()
+```
 # 设置只读
-* `$("#CtrlId").readonly();`
+```
+$("#CtrlId").readonly();
+```
 # 取消只读
-* `$("#CtrlId").unreadonly();`
+```
+$("#CtrlId").unreadonly();
+```
 # 添加必填校验规则
-* `$("#CtrlId").addRequiredRule("此控件必填");`
+```
+$("#CtrlId").addRequiredRule("此控件必填");
+```
 # 移除校验规则
-* `$("#CtrlId").removeValidationRule();`
+```
+$("#CtrlId").removeValidationRule();
+```
 
 
 ***
