@@ -1,3 +1,7 @@
+# typeahead 提前输入，自动完成控件
+```
+$('#Field').typeahead("TableName", "ColName", { "groupOp": "AND", "rules": [{ "field": "TableName", "op": "eq", "data": tn }] });
+```
 #  隐藏表单中的控件
 ```
 $("#CtrlId").hideCell()
@@ -52,37 +56,4 @@ $(document).off("billOnBeforeSubmitEvent").on("billOnBeforeSubmitEvent", functio
 $(document).off("billOnShowEvent").on("billOnShowEvent", function () {
     setSubGridValid();
 })
-```
-# typeahead 提前输入，自动完成控件
-```
-    /**
-     * 自动完成控件，提前输入。
-     * 参数：tn 表，cn 列，filters 过滤条件
-     * */
-    $.fn.typeahead = function (tn, cn, filters) {
-        try {
-            $(this).bs_typeahead({
-                source: function (query, callback) {
-                    $.ajaxPost("/basis/api/core/typeahead",
-                        {
-                            entity: tn,
-                            colName: cn,
-                            query: query,
-                            filters: filters
-                        }, function (data) {
-                            callback(data);
-                        })
-                },
-                updater: function (item) {
-                    //when an item is selected from dropdown menu, focus back to input element
-                    $(this).focus();
-                    return item;
-                }
-            });
-        } catch (e) { }
-    }
-```
-使用
-```
-$('#Field').typeahead("TableName", "ColName", { "groupOp": "AND", "rules": [{ "field": "TableName", "op": "eq", "data": tn }] });
 ```
