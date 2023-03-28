@@ -45,3 +45,41 @@ $.hideSubTable("gridid")
 ```
 $.showSubTable("gridId")
 ```
+
+***
+# jqGridLoadComplete 数据加载完事件
+```
+$("#grid-id").off("jqGridLoadComplete").on("jqGridLoadComplete", function () {
+    //合计
+    summaryGrid();
+});
+```
+# jqGridInlineBeforeAddRow 行编辑模式下 行添加之前事件
+* 常用于校验，是否满足添加行的条件,return false 不再向下执行。
+```
+$("#gridid").off("jqGridInlineBeforeAddRow").on("jqGridInlineBeforeAddRow", function () {
+        var supplier = $("#frm-bill #Supplier").val();
+        if (!supplier) {
+            $.warningMsg("主单据【供应商】必须先指定!");
+            $("#frm-bill").validate().element($("#Supplier"));
+            return false;
+        }
+        return true;
+    })
+```
+# jqGridInlineEditRow 行编辑模式下 行编辑事件
+* 参数 rowid 行id，o 选项 o.extraparam.oper：add edit，行操作符
+
+```
+$("#gridid").off("jqGridInlineEditRow").on("jqGridInlineEditRow", function (obj, rowid, o) {
+        var supplier = $("#frm-bill #Supplier").val();
+        var supplierMC = $("#frm-bill #SupplierMC").val();
+        //设置供应商、金额、折合核算金额为只读状态
+        $("#grid-fdsubcontractinfo #" + rowid + "_supplier input").disabled();
+        $("#grid-fdsubcontractinfo #" + rowid + "_amount").disabled();
+        $("#grid-fdsubcontractinfo #" + rowid + "_rMBAmount").disabled();
+        $("#grid-fdsubcontractinfo").setCellValue(rowid, "supplier", { refId: supplier, refName: supplierMC });
+    });
+```
+
+
