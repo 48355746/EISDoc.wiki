@@ -27,6 +27,10 @@ $("#CtrlId").unreadonly();
 ```
 $("#CtrlId").addRequiredRule("此控件必填");
 ```
+# 触发某字段校验
+```
+$("#frm-bill").validate().element($("#OurCompany"));
+```
 # 移除校验规则
 ```
 $("#CtrlId").removeValidationRule();
