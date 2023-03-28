@@ -1,6 +1,10 @@
 # typeahead 提前输入，自动完成控件
+* 参数：tn 实体，cn实体属性，filters 过滤条件
 ```
-$('#Field').typeahead("TableName", "ColName", { "groupOp": "AND", "rules": [{ "field": "TableName", "op": "eq", "data": tn }] });
+$.fn.typeahead = function (tn, cn, filters) {}
+//demo
+$('#Field').typeahead("TableName", "ColName",
+ { "groupOp": "AND", "rules": [{ "field": "TableName", "op": "eq", "data": tn }] });
 ```
 #  隐藏表单中的控件
 ```
