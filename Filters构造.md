@@ -103,6 +103,28 @@ var filters= Filters.Builder()
         public SubQuery? SubQuery { get; set; }
     }
 ```
+* SubQuery
+```
+   /// <summary>
+    /// 子查询
+    /// </summary>
+    public class SubQuery
+    {
+        /// <summary>
+        /// 表名
+        /// </summary>
+        public string Tn { get; set; } = null!;
+        /// <summary>
+        /// 列名
+        /// </summary>
+        public string Cn { get; set; } = null!;
+        /// <summary>
+        /// 过滤
+        /// </summary>
+        public Filters? Filters { get; set; }       
+    }
+```
+
 # Json
 ```
  "filters":{
