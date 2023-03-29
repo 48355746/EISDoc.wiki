@@ -30,3 +30,113 @@ var filters=Filters.Builder()
 ```
 
 # 添加多层Rule
+```
+//BusinessUid='111' and TaskState='Completed' and (ExecutorEmpUid='22' or AgentEmpUid='22')
+var filters= Filters.Builder()
+                                        .AddRule(nameof(WfTask.BusinessUid), SqlOperator.Equal, "111")
+                                        .AddRule(nameof(WfTask.TaskState), SqlOperator.Equal, "Completed")
+                                        .AddFilters(Filters.Builder(LogicalOperator.OR).AddRule(nameof(WfTask.ExecutorEmpUid), SqlOperator.Equal, "22").AddRule(nameof(WfTask.AgentEmpUid), SqlOperator.Equal, "22"));
+```
+# C#
+* Filters
+```
+    /// <summary>
+    /// 过滤
+    /// </summary>
+    public class Filters
+    {
+        /// <summary>
+        /// 组关系
+        /// </summary>
+        [JsonPropertyName("groupOp")]
+        public LogicalOperator GroupOp { get; set; }
+        /// <summary>
+        /// 规则
+        /// </summary>
+        [JsonPropertyName("rules")]
+        public List<FilterRule> Rules { get; set; } = new List<FilterRule>();
+        /// <summary>
+        /// filters 组
+        /// </summary>
+        [JsonPropertyName("groups")]
+        public List<Filters> Groups { get; set; } = new List<Filters>();
+        /// <summary>
+        /// 构造filters
+        /// </summary>
+        /// <param name="logicalOperator"></param>
+        /// <returns></returns>
+        public static Filters Builder(LogicalOperator logicalOperator = LogicalOperator.AND)
+        {
+            return new Filters { GroupOp = logicalOperator };
+        }
+    }
+    
+
+```
+* FilterRule
+```
+    /// <summary>
+    /// 过滤规则
+    /// </summary>
+    public class FilterRule
+    {
+        /// <summary>
+        /// field
+        /// </summary>
+        [JsonPropertyName("field")]
+        public string Field { get; set; } = null!;
+        /// <summary>
+        /// 操作符
+        /// </summary>
+        [JsonPropertyName("op")]
+        [JsonConverter(typeof(SqlOperatorJsonConverter))]
+        public SqlOperator Op { get; set; }
+        /// <summary>
+        /// 值
+        /// </summary>
+        [JsonPropertyName("data")]
+        public object? Data { get; set; }
+        /// <summary>
+        /// 子查询
+        /// </summary>
+        [JsonPropertyName("query")]
+        public SubQuery? SubQuery { get; set; }
+    }
+```
+# Json
+```
+ "filters":{
+            "groupOp":"AND",
+            "rules":[
+                {
+                    "field":"Fid",
+                    "op":"in",
+                    "query":{//子查询
+                        "tn":"WfCc",
+                        "cn":"BillUid",
+                        "filters":{
+                            "groupOp":"AND",
+                            "rules":[
+                                {
+                                    "field":"BusinessUid",
+                                    "op":"eq",
+                                    "data":"3577655145439166464"
+                                },
+                                {
+                                    "field":"EmpUid",
+                                    "op":"eq",
+                                    "data":"1015186658020036608"
+                                }
+                            ],
+                            "groups":[
+
+                            ]
+                        }
+                    }
+                }
+            ],
+            "groups":[
+
+            ]
+        },
+```
