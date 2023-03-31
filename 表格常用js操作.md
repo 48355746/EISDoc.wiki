@@ -6,6 +6,12 @@ $("#jqgridId").hideGridCol("colName1","colName2",...)
 ```
 $("#jqgridId").showGridCol("colName1","colName2",...)
 ```
+# 调整列宽度
+```
+$("#jqgridId").resizeColumn(colName, newWidth);
+//demo
+$('#grid-unclaimed').resizeColumn('oper', 80);
+```
 # 设置行样式
 ```
 //定义
@@ -55,7 +61,21 @@ var sums= $("#grid-tmtravelbudget").sum("col1", "col2",...)
 ```
 //参数
 initdata:数据，useDefValues：应用默认值
-$("#gridid").addRow({ initdata: oriRowdata, useDefValues: false });
+$("#gridid").addRow({ initdata: rowdata, useDefValues: false });
+
+```
+# 批量编辑保存取消
+```
+$("#grid").batchEdit();
+$("#grid").batchSave();
+$("#grid").batchCancel();
+```
+# 默认值设置，用于新增表单的初始值
+```
+var initData={fieldName:fieldValue}
+$("#gridid").setInitData(initData);
+//demo
+$("#grid-jobtitle").setInitData({ "JobGroup": grpUid, "JobGroupMC": grpName, "JobGroupGrade": selUid, "JobGroupGradeMC": jobGradeName });
 ```
 # 获取jqgrid单元格值
 ```
