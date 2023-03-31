@@ -16,13 +16,31 @@ className css，包含项（ui-state-warning,ui-state-success,ui-state-info,ui-s
 //demo
 $('#grid-completed').setRowStyle(rd.id, 'ui-state-danger');
 ```
+# 获取设置jqgrid参数
+```
+* 获取参数*
+$("#grid").getGridParam(paramName);
+//demo
+$("#grid").getGridParam("postData");
+$("#grid").getGridParam("editUrl");
+$("#grid").getGridParam("selrow");
+* 设置参数
+$("#grid").setGridParam({paramName:paramValue});
+//demo
+$("#grid").setGridParam({ datatype: 'json' });
+$("#grid").setGridParam({ initData: initData });
+```
 # 获取jqgrid所有rowid
 ```
 $("#jqgridId").getAllRowids();
+//或
+$("#jqgridId").getDataIDs();
 ```
 # 获取jqgrid的行号
 ```
 $("#jqgridId").getRowNum(rowid);
+或
+$("#jqgridId").getInd(rowid);
 ```
 # 获取jqgrid的总记录数
 ```
