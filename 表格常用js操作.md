@@ -6,6 +6,16 @@ $("#jqgridId").hideGridCol("colName1","colName2",...)
 ```
 $("#jqgridId").showGridCol("colName1","colName2",...)
 ```
+# 设置行样式
+```
+//定义
+$.fn.setRowStyle= function(rowid, className){}
+//参数
+rowid 行id
+className css，包含项（ui-state-warning,ui-state-success,ui-state-info,ui-state-danger）
+//demo
+$('#grid-completed').setRowStyle(rd.id, 'ui-state-danger');
+```
 # 获取jqgrid所有rowid
 ```
 $("#jqgridId").getAllRowids();
@@ -23,6 +33,12 @@ $("#jqgridId").records()
 var sums= $("#grid-tmtravelbudget").sum("col1", "col2",...)
 ```
 返回值：sums.col1,sums.col2;
+# 添加行
+```
+//参数
+initdata:数据，useDefValues：应用默认值
+$("#gridid").addRow({ initdata: oriRowdata, useDefValues: false });
+```
 # 获取jqgrid单元格值
 ```
 $("#jqgridId").getCellValue(rowid,colName,isRef)
