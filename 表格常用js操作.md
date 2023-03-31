@@ -45,6 +45,18 @@ $.hideSubTable("gridid")
 ```
 $.showSubTable("gridId")
 ```
+# 添加jqgrid页脚工具栏按钮
+```
+//函数定义
+$.fn.addPagerButton = function (position, caption, title,id, icons, callback){}
+//参数
+position(first,last) 按钮位置，caption 名称，title 提示信息,icons 图标，callback 按钮函数
+//demo   
+$("#grid-bill").addPagerButton('last', '', '交接详情', 'jjdetail', 'ace-icon fa fa-info', function () {
+        
+
+});
+```
 
 ***
 # jqGridLoadComplete 数据加载完事件
