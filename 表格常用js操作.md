@@ -52,6 +52,19 @@ $("#jqgridId").getInd(rowid);
 ```
 $("#jqgridId").records()
 ```
+# 获取行数据
+```
+//多选
+$("#jqgridId").getSelectedRows();
+//单选
+$("#jqgridId").getSelectedRow();
+//所有行
+$("#jqgridId").getAllRows();
+```
+# 设置行选中
+```
+$("#jqgridId").setSelection(rowid);
+```
 # 求jqgrid某列的合计
 ```
 var sums= $("#grid-tmtravelbudget").sum("col1", "col2",...)
