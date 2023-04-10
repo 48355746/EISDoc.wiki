@@ -67,10 +67,12 @@ $("#jqgridId").setSelection(rowid);
 ```
 # 刷新数据
 ```
+//不改变当前页
 $("#jqgridId").refresh();
 ```
 # 根据条件重新加载数据
 ```
+//重新load第一页
 var filters = { "groupOp": "AND", rules: [{ "field": "RoleUid", "op": "eq", "data": roleid }, { "field": "MenuUid", "op": "eq", "data": menuid }, { "field": "GridId", "op": "eq", "data": gridid }] };
 $("#jqgridId").reload(filters);
 ```
