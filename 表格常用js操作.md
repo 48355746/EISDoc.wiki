@@ -65,6 +65,15 @@ $("#jqgridId").getAllRows();
 ```
 $("#jqgridId").setSelection(rowid);
 ```
+# 刷新
+```
+$("#jqgridId").refresh();
+```
+# 根据条件重新加载数据
+```
+var filters = { "groupOp": "AND", rules: [{ "field": "RoleUid", "op": "eq", "data": roleid }, { "field": "MenuUid", "op": "eq", "data": menuid }, { "field": "GridId", "op": "eq", "data": gridid }] };
+$("#jqgridId").reload(filters);
+```
 # 求jqgrid某列的合计
 ```
 var sums= $("#grid-tmtravelbudget").sum("col1", "col2",...)
