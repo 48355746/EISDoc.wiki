@@ -65,7 +65,7 @@ $("#jqgridId").getAllRows();
 ```
 $("#jqgridId").setSelection(rowid);
 ```
-# 刷新
+# 刷新数据
 ```
 $("#jqgridId").refresh();
 ```
