@@ -16,6 +16,7 @@ $.postSync = function (url, data, callback) {
 ```
 # 访问webapi的ajaxPost方法
 ```
+//参数：async =false 为同步调用
 $.ajaxPost = function (url, data, callback,async){}
 ```
 # 获取实体数据
