@@ -14,6 +14,10 @@ $.postSync = function (url, data, callback) {
     $.ajaxSettings.async = true;
 }
 ```
+# 访问webapi的ajaxPost方法
+```
+$.ajaxPost = function (url, data, callback,async){}
+```
 # 获取实体数据
 ```
 $.ajaxPost("/basis/api/core/data/list",
