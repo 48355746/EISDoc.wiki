@@ -1,3 +1,19 @@
+# ajax get同步执行
+```
+$.getSync = function (url, data, callback) {
+    $.ajaxSettings.async = false;
+    $.get(url, data, callback);
+    $.ajaxSettings.async = true;
+}
+```
+# ajax post同步执行
+```
+$.postSync = function (url, data, callback) {
+    $.ajaxSettings.async = false;
+    $.post(url, data, callback);
+    $.ajaxSettings.async = true;
+}
+```
 # 获取实体数据
 ```
 $.ajaxPost("/basis/api/core/data/list",
