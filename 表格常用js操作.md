@@ -58,7 +58,7 @@ $("#jqgridId").deleteAllRows();
 ```
 # 删除选中行
 ```
-$("#jqgridId").deleteSelectRows();
+$("#jqgridId").deleteSelectedRows();
 ```
 # 获取jqgrid的总记录数
 ```
