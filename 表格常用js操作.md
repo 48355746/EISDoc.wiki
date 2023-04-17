@@ -48,6 +48,18 @@ $("#jqgridId").getRowNum(rowid);
 或
 $("#jqgridId").getInd(rowid);
 ```
+# 客户端移除所有行
+```
+$("#jqgridId").removeAllRows();
+```
+# 删除所有行
+```
+$("#jqgridId").deleteAllRows();
+```
+# 删除选中行
+```
+$("#jqgridId").deleteSelectRows();
+```
 # 获取jqgrid的总记录数
 ```
 $("#jqgridId").records()
