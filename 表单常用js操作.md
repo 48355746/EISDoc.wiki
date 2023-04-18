@@ -44,7 +44,37 @@ $("#frm-bill").validate().element($("#OurCompany"));
 $("#CtrlId").removeValidationRule();
 ```
 
+***
+# 表单方法
+## 校验表单 
+```
+//通过返回true，失败返回false,会提示校验警告
+$("#formid").validateForm();
+```
+## 收集表单数据（包括主数据和子集数据）
+```
+$("#formid").collectionFromData();
+```
+## 仅收集表单数据
+```
+$("#formid").getFormData();
+```
+## 仅收集子集数据
+```
+$("#formid").getChildGridData();
+```
+## 暂存，不启用校验
+```
+$("#formid").temporarySave(afterSaveCallback);
+//afterSaveCallback 保存后回调函数，参数 rv{msg,data}
+```
+## 保存
+```
+$("#formid").formSave(beforeSaveCallback, afterSaveCallback, allowTip);
+//参数：beforeSaveCallback 保存前回调，afterSaveCallback 保存后回调，参数为表单数据。
+//allowTip 允许出现提示信息。false不允许出现提示信息，默认为允许。当前两个参数为boolean类型时，将赋值给allowTip
 
+```
 ***
 # 单据操作常用事件
 ## billOnBeforeSubmitEvent 提交前校验事件，常用于校验单据。false 不通过。
