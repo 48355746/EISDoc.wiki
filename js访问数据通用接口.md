@@ -14,6 +14,16 @@ $.postSync = function (url, data, callback) {
     $.ajaxSettings.async = true;
 }
 ```
+# 删除数据接口
+```
+$.deleteData = function (keyName, keyValues, tn, callback){}
+//参数：keyName键名称，keyValues键值array,tn表，callback 成功回调
+```
+# 保存数据
+```
+$.saveData= function (tn, oper, mainData, afterSaveCallback) {}
+//参数：tn表名，oper操作符(add,edit,del),mainData主数据，afterSaveCallback 成功保存后的回调函数
+```
 # 访问webapi的ajaxPost方法
 ```
 //参数：async =false 为同步调用
