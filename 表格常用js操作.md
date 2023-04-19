@@ -160,6 +160,24 @@ initOperColumnMenu: function(operColFormatCallback, otherColFormatCallback)
             return linkMenu;
         })
 ```
+# 格式化行数据
+```
+//callback参数rowdata
+formatRowData: function (callback){}
+//demo
+        $('#grid-project').formatRowData(function (rd) {
+            if (rd.prjStatus == "1") {
+                // 进行中 info
+                $("#grid-project #" + rd.id).find('td[aria-describedby=grid-project_prjStatus]').wrapInner("<span class=\"label label-info \">");
+            } else if (rd.prjStatus == "2") {
+                // 完成为绿色
+                $("#grid-project #" + rd.id).find('td[aria-describedby=grid-project_prjStatus]').wrapInner("<span class=\"label label-success\">");
+            } else {
+                // 放弃为灰色
+                $("#grid-project #" + rd.id).find('td[aria-describedby=grid-project_prjStatus]').wrapInner("<span class=\"label label-muted\">");
+            }
+        })
+```
 ***
 # jqGridLoadComplete 数据加载完事件
 ```
