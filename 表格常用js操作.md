@@ -147,7 +147,19 @@ $("#grid-bill").addPagerButton('last', '', '交接详情', 'jjdetail', 'ace-icon
 
 });
 ```
-
+# 格式化操作列按钮
+```
+//operColFormatCallback 操作列格式化（rowdata，id）,otherColFormatCallback其他列格式化回调函数，参数同上
+initOperColumnMenu: function(operColFormatCallback, otherColFormatCallback) 
+//demo
+        $('#grid-todo').initOperColumnMenu(function (rd) {
+            var linkMenu = "";
+            linkMenu += "<ul class=\"list-inline\">";
+            linkMenu += "	<li><a href=\"javascript:;\" onclick=\"onApproval('" + rd.fid + "')\" title=\"审批\"><i class=\"ace-icon fa fa-legal bigger-110\"><\/i> 审批<\/a><\/li>";
+            linkMenu += "<\/ul>";
+            return linkMenu;
+        })
+```
 ***
 # jqGridLoadComplete 数据加载完事件
 ```
