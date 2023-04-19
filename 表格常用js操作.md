@@ -178,6 +178,18 @@ formatRowData: function (callback){}
             }
         })
 ```
+# 遍历行
+```
+//callback 参数(rowdata,rowid)
+ eachRow: function (callback){}
+//demo
+        $('#grid-completed').eachRow(function (rowdata,rowid) {
+            if (rowdata.executeStatus === 'Completed') {
+            } else if (rowdata.executeStatus === 'Terminated') {
+                $('#grid-completed').setRowStyle(rowid, 'ui-state-danger');
+            }
+        })
+```
 ***
 # jqGridLoadComplete 数据加载完事件
 ```
