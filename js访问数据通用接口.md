@@ -24,6 +24,11 @@ $.deleteData = function (keyName, keyValues, tn, callback){}
 $.saveData= function (tn, oper, mainData, afterSaveCallback) {}
 //参数：tn表名，oper操作符(add,edit,del),mainData主数据，afterSaveCallback 成功保存后的回调函数
 ```
+#存在数据
+```
+ //存在数据,参数：tn表，filters条件，return boolean
+    $.existData = function (tn, filters)
+```
 # 访问webapi的ajaxPost方法
 ```
 //参数：async =false 为同步调用
