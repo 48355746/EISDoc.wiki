@@ -1,4 +1,44 @@
-# 构造一个Filters 
+# 前端JavaScript构造
+
+```
+$.groups=function(gop) {
+    var filters = $.extend({
+        groupOp: "AND",
+        rules: [],
+        groups: []
+    }, { groupOp: gop });
+    rule = function (field, op, data) {
+        filters.rules.push({
+            field: field,
+            op: op,
+            data: data
+        });
+        return this;
+    };
+    groups = function (groups) {
+        filters.groups.push(groups);
+        return this;
+    };
+    getFilters = function () {
+        return filters;
+    };
+    return {
+        rule: rule,
+        groups: groups,
+        getFilters: getFilters
+    };
+};
+var cgroup = $.groups('OR')
+    .rule('field1', 'eq', 4)
+    .rule('field2', 'cn', 5).getFilters();
+var filters=$.groups('AND')
+    .rule('field3', 'eq', '2')
+    .rule('field4', 'lt', 2)
+    .groups(cgroup).getFilters();
+JSON.stringify(filters);
+```
+
+# C#构造一个Filters 
 ```
 //且
 var filters=Filters.Builder()
