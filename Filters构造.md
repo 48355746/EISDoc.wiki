@@ -36,6 +36,40 @@ var filters=$.groups('AND')
     .rule('field4', 'lt', 2)
     .groups(cgroup).getFilters();
 JSON.stringify(filters);
+//result
+{
+  "groupOp": "AND",
+  "rules": [
+    {
+      "field": "field3",
+      "op": "eq",
+      "data": "2"
+    },
+    {
+      "field": "field4",
+      "op": "lt",
+      "data": 2
+    }
+  ],
+  "groups": [
+    {
+      "groupOp": "OR",
+      "rules": [
+        {
+          "field": "field1",
+          "op": "eq",
+          "data": 4
+        },
+        {
+          "field": "field2",
+          "op": "cn",
+          "data": 5
+        }
+      ],
+      "groups": []
+    }
+  ]
+}
 ```
 
 # C#构造一个Filters 
