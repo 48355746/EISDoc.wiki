@@ -77,3 +77,31 @@ function() {
     })
 });
 ```
+# 弹出树页面（表必须有层级特性）
+```
+//@TableName 层级表名
+$.dialog('<i class="ace-icon fa fa-arrows"></i> 移动到', "/Basis/Component/TreeSection?tn=@TableName", buttons,
+function() {
+    //弹出后回调函数
+});
+```
+# 弹出树表页面
+```
+$.confirmDialog("选择库存商品", "/Basis/Component/TreeGridSection", {
+    "treeEntity": "LabStockClassification",
+    //树表
+    "gridEntity": "LabStock",
+    //表格
+    "gridJoinColName": "Reclassify",
+    //表格中的关联字段
+    "gridCols": "*" //表格展示列
+    "gridFilters":$.groups().rule('AnnexUid', 'eq', fid).getFilters()
+},
+function() {
+    var data = $("#grid-tg").getSelectedRow();
+    if (data === null) {
+        return;
+    }
+},
+"large");
+```
