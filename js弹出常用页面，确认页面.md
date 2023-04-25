@@ -1,15 +1,15 @@
-# 弹出确认表单对话框（确认的时候保存单据信息）
+# 弹出确认表单(Form)对话框（确认的时候保存单据信息）
 * $.confirmFormDialog(title, dataFormModel, initCallback, okCallback) 
 ## 参数说明
 * title窗口标题
 * dataformModel显示数据参数
 ```
 {
-    "ctrlId": "annex", 
-    "fid": "1122222", 
-    "tableName": "table1", 
-    "colNames": "Id,Fid,Ts,Remark,FileContent", 
-    "formStatus": "edit", 
+    "ctrlId": "annex", //jqgrid id
+    "fid": "1122222", //key value
+    "tableName": "table1", //表
+    "colNames": "Id,Fid,Ts,Remark,FileContent", //列
+    "formStatus": "edit", //form status
     "readonlyCols": [ ], 
     "editableCols": [ ], 
     "hiddenCols": [ ], 
@@ -21,46 +21,18 @@
 * initCallback初始化函数
 * okCallback回调函数
 
-### dataformModel参数说明
-* ctrlId jqgrid id
-* fid 操作记录id
-* tableName 数据表名
-* colNames 查询字段
-* formStatus form操作状态(edit,view)
-* readonlyCols 设置只读字段
-* editableCols 设置可编辑字段
-* hiddenCols 设置隐藏字段
-* requiredCols 必填字段
-* showableCols 设置可见字段
-* defaultData 
 
 
 # 确认框，展示页面信息进行确认
-* `$.confirmDialog(title, url, data, okCalllback)`
+* `$.confirmDialog(title, url, data, okCalllback,initCallback)`
 ## 参数
 * title：标题
 * url：页面路径
 * data：url 数据
 * okCallback:确认按钮回调函数
-## 源码
-```
-$.confirmDialog = function (title, url, data, okCalllback) {
-    return $.dialog(title, url, {
-        ok: {
-            label: "确定",
-            className: "btn-primary",
-            callback: function () {
-                okCalllback && okCalllback();
-            }
-        },
-        cancel: {
-            label: $.lang("cancel", "取消"),
-            className: "btn-default"
-        }
-    }, data, true);
-};
-```
-# 弹出表格窗口
+* initCallback:弹出框弹出后回调函数
+
+# 弹出表格(Grid)窗口
 ```
 $.dialogLarge("视频播放统计", "/Basis/Component/GridSection", null, {
     "ctrlId": "watch",
@@ -77,7 +49,7 @@ function() {
     })
 });
 ```
-# 弹出树页面（表必须有层级特性）
+# 弹出树(Tree)页面（表必须有层级特性）
 ```
 //@TableName 层级表名
 $.dialog('<i class="ace-icon fa fa-arrows"></i> 移动到', "/Basis/Component/TreeSection?tn=@TableName", buttons,
@@ -85,7 +57,7 @@ function() {
     //弹出后回调函数
 });
 ```
-# 弹出树表页面
+# 弹出树表(TreeGrid)页面
 ```
 $.confirmDialog("选择库存商品", "/Basis/Component/TreeGridSection", {
     "treeEntity": "LabStockClassification",
@@ -105,7 +77,7 @@ function() {
 },
 "large");
 ```
-# 员工选择确认框
+# 员工选择(Employee selector dialog)确认框
 ```
 //isMulti 是否多选
 //GetResults();返回多选数据[{"name":"zhangsan","code":"1015186658020036608"}]
@@ -118,7 +90,7 @@ var dialog= $.confirmDialog('<i class="ace-icon fa fa-search "></i> 抄送人员
        //初始化方法
    });
 ```
-# 普通选择表格确认框
+# 普通选择表格(grid selector dialog)确认框
 ```
 //GetResults();返回多选数据[{"name":"zhangsan","code":"1015186658020036608"}]
 //GetResult();返回单个数据{name,code}
