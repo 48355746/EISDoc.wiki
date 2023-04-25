@@ -24,12 +24,13 @@
 
 
 # 确认框，展示页面信息进行确认
-* `$.confirmDialog(title, url, data, okCalllback,initCallback)`
+* `$.confirmDialog(title, url, data, okCalllback,size,initCallback)`
 ## 参数
 * title：标题
 * url：页面路径
 * data：url 数据
 * okCallback:确认按钮回调函数
+* size:大小common,larger,small,fullscreen
 * initCallback:弹出框弹出后回调函数
 
 # 弹出表格(Grid)窗口
