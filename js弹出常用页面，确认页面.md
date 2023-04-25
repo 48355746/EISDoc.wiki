@@ -60,3 +60,20 @@ $.confirmDialog = function (title, url, data, okCalllback) {
     }, data, true);
 };
 ```
+# 弹出表格窗口
+```
+$.dialogLarge("视频播放统计", "/Basis/Component/GridSection", null, {
+    "ctrlId": "watch",
+    "table": "FapVideoWatchStat",
+    "columns":"*",
+    "filters": $.groups().rule('AnnexUid', 'eq', fid).getFilters()
+},
+function() {
+    var $gid = $("#grid-watch");
+    $gid.onGridCompleteEvent(function() {
+        $gid.eachRow(function(rd, i) {
+            $gid.find('#' + i + ' td[aria-describedby="grid-watch_duration"]').text(formatSeconds(rd.duration));
+        })
+    })
+});
+```
