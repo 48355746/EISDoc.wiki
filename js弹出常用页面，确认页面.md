@@ -108,6 +108,8 @@ function() {
 # 员工选择确认框
 ```
 //isMulti 是否多选
+//GetResults();返回多选数据[{"name":"zhangsan","code":"1015186658020036608"}]
+//GetResult();返回单个数据{name,code}
 var dialog= $.confirmDialog('<i class="ace-icon fa fa-search "></i> 抄送人员选择', '/Basis/Component/EmployeeSelector', { "isMulti": true }, function () {
         var res = GetResults();
         //确认后方法
@@ -118,6 +120,8 @@ var dialog= $.confirmDialog('<i class="ace-icon fa fa-search "></i> 抄送人员
 ```
 # 普通选择表格确认框
 ```
+//GetResults();返回多选数据[{"name":"zhangsan","code":"1015186658020036608"}]
+//GetResult();返回单个数据{name,code}
 var dialog= $.confirmDialog('<i class="ace-icon fa fa-search "></i> 抄送人员选择', '/Basis/Component/Selector', {"tn":"table1","cols":"*","filters":{}, "multi": true,"idCol":"Fid","nameCol":"Name" }, function () {
         var res = GetResults();
         //确认后方法
