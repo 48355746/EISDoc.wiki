@@ -23,6 +23,14 @@ $.deleteData = function (keyName, keyValues, tn, callback){}
 ```
 $.saveData= function (tn, oper, mainData, afterSaveCallback) {}
 //参数：tn表名，oper操作符(add,edit,del),mainData主数据，afterSaveCallback 成功保存后的回调函数
+
+//demo
+                                var entryEntity = { 'Fid': entryUid, 'DealStatus': 2 };
+                                $.saveData('EmpEntryInfo', 'edit', entryEntity, function () {                                    
+                                    $('#grid-waiting').refresh();
+                                    dialog.modal("hide");
+                                });
+
 ```
 # 存在数据
 ```
