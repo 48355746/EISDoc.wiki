@@ -225,5 +225,6 @@ $("#gridid").off("jqGridInlineEditRow").on("jqGridInlineEditRow", function (obj,
         $("#grid-fdsubcontractinfo").setCellValue(rowid, "supplier", { refId: supplier, refName: supplierMC });
     });
 ```
+# jqGridAfterDeleteRow 行删除事件
 
 
