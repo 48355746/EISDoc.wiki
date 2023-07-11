@@ -227,4 +227,84 @@ $("#gridid").off("jqGridInlineEditRow").on("jqGridInlineEditRow", function (obj,
 ```
 # jqGridAfterDeleteRow 行删除事件
 
+```
+$("#gridid").off("jqGridAfterDeleteRow ").on("jqGridAfterDeleteRow ", function (obj, rowid) {
+            callback && callback(obj, rowid);
+        });
+```
 
+***
+# 事件注册
+```
+ /**
+     * jqGrid 注册加载完成后事件Event,常用于处理数据，在onGridCompleteEvent后触发
+     * @param {any} callback 调用函数 参数：(obj,data)
+     * @returns
+     */
+    onLoadCompleteEvent: function (callback) {
+        return $(this).off("jqGridLoadComplete").on("jqGridLoadComplete", function (obj, data) {
+            callback && callback(obj, data);
+        });
+    },
+    /**
+     * jqGrid 注册加载完成和表格数据被填充后事件Event,常用于处理数据和表格样式，在 onLoadCompleteEvent前触发
+     * @param {any} callback
+     * @returns
+     */
+    onGridCompleteEvent: function (callback) {
+        return $(this).off("jqGridGridComplete").on("jqGridGridComplete", callback);
+    },
+    /**
+     * jqGrid 注册行内编辑增加行之前事件Event,常用于判断是否可以新增行
+     * @param {any} callback 时间函数，返回值bool,true可以新增，false阻止新增
+     * @returns
+     */
+    onInlineBeforeAddRowEvent: function (callback) {
+        return $(this).off("jqGridInlineBeforeAddRow").on("jqGridInlineBeforeAddRow", function () {
+            return callback && callback();
+        });
+    },
+    /**
+     * jqGrid 注册 行进入编辑模式时触发事件Event,常用于赋控件初始值，设置控件是否可用等
+     * @param {any} callback 参数：(obj, rowid, opt)其中行操作状态可以从opt.extraparam.oper获取
+     * @returns
+     */
+    onInlineEditRowEvent: function (callback) {
+        return $(this).off("jqGridInlineEditRow").on("jqGridInlineEditRow", function (obj, rowid, opt) {
+            callback && callback(obj, rowid, opt);
+        });
+    },
+    //event 在 jqGrid 编辑模式下保存完行时触发,参数：obj,rowid,res响应结果，tmp行数据，opt选项
+    /**
+     * jqGrid 注册 行编辑模式下保存完成时事件Event,常用于保存后的一些处理
+     * @param {any} callback 参数：(obj,rowid, res, tmp, opt)，res保存后的response,tmp行数据，opt选项
+     * @returns
+     */
+    onInlineAfterSaveRowEvent: function (callback) {
+        return $(this).off("jqGridInlineAfterSaveRow").on("jqGridInlineAfterSaveRow", function (obj, rowid, res, tmp, opt) {
+            callback && callback(obj, rowid, res, tmp, opt);
+        });
+    },
+    /**
+     * jqGrid 注册 行删除后事件
+     * @param {any} callback
+     * @returns
+     */
+    onInlineAfterDeleteRowEvent: function (callback) {
+        return $(this).off("jqGridAfterDeleteRow ").on("jqGridAfterDeleteRow ", function (obj, rowid) {
+            callback && callback(obj, rowid);
+        });
+    },
+    /**
+     * jqGrid 注册 行编辑模式下，控件值变化事件Event,常用于编辑行时，值变化后的一些逻辑处理
+     * @param {any} callback 参数：(obj, rowid, colname, colvalue)，rowid行id，colname列名，colvalue变化后的值，参照为object{refId:,refName:}。
+     * @returns
+     */
+    onInlineInputChangeEvent: function (callback) {
+        return $(this).off("jqGridInlineInputChange").on("jqGridInlineInputChange", function (obj, rowid, colname, colvalue) {
+            debugger
+            callback && callback(obj, rowid, colname, colvalue);
+        });
+    }
+
+```
