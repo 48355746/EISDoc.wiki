@@ -139,15 +139,15 @@ var dialog= $.confirmDialog('<i class="ace-icon fa fa-search "></i> 抄送人员
                         var endDate = dialog.find(".end").val();
                         if (startDate === '') {
                             $.warningMsg("开始日期必须填写");
-                            return;
+                            return false;
                         }
                         if (endDate === '') {
                             $.warningMsg("结束日期必须填写");
-                            return;
+                            return false;
                         }
                         if (endDate < startDate) {
                             $.warningMsg("开始日期不能大于结束日期");
-                            return;
+                            return false;
                         }
                         //todo your logic
                     }, "common", function () {
