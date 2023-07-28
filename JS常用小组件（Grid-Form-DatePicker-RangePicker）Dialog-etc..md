@@ -103,3 +103,60 @@ var dialog= $.confirmDialog('<i class="ace-icon fa fa-search "></i> 抄送人员
        //初始化方法
    });
 ```
+# 日期选择框
+```
+        var dialog = $.confirmDialog('对话框标题', "/Basis/Component/DatePicker", { "currTime": '2023-01-01',"minTime":'',"maxTime":'' }, function () {
+            var date = dialog.find(".date-picker").val();
+            if (date === "") {
+                $.warningMsg("请选择日期");
+                return false;
+            }
+            //todo your logic
+        }, "small", function () {
+            dialog.find(".date-picker").datetimepicker({
+                autoclose: true,
+                language: language,
+                showMeridian: true
+            }).siblings('.input-group-addon').on(ace.click_event, function () {
+                $(this).siblings('input').focus();
+            });
+        })
+
+```
+# 日期范围选择框
+```
+               var dialog = $.confirmDialog('计算区间', "/Basis/Component/RangePicker",
+                    {
+                        "startTime": '2023-01-01',
+                        "endTime": '2023-02-05',
+                        "startMinTime": '',
+                        "startMaxTime": '',
+                        "endMinTime": '',
+                        "endMaxTime": ''
+                    },
+                    function () {
+                        var startDate = dialog.find(".start").val();
+                        var endDate = dialog.find(".end").val();
+                        if (startDate === '') {
+                            $.warningMsg("开始日期必须填写");
+                            return;
+                        }
+                        if (endDate === '') {
+                            $.warningMsg("结束日期必须填写");
+                            return;
+                        }
+                        if (endDate < startDate) {
+                            $.warningMsg("开始日期不能大于结束日期");
+                            return;
+                        }
+                        //todo your logic
+                    }, "common", function () {
+                        dialog.find(".date-picker").datetimepicker({
+                            autoclose: true,
+                            language: language,
+                            showMeridian: true
+                        });
+                    })
+            })
+
+```
