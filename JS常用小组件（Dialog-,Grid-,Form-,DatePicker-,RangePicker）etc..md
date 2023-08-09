@@ -147,15 +147,7 @@ var dialog= $.confirmDialog('<i class="ace-icon fa fa-search "></i> 抄送人员
                 return false;
             }
             //todo your logic
-        }, "small", function () {
-            dialog.find(".date-picker").datetimepicker({
-                autoclose: true,
-                language: language,
-                showMeridian: true
-            }).siblings('.input-group-addon').on(ace.click_event, function () {
-                $(this).siblings('input').focus();
-            });
-        })
+        }, "small")
 
 ```
 # 日期范围选择框
@@ -185,13 +177,21 @@ var dialog= $.confirmDialog('<i class="ace-icon fa fa-search "></i> 抄送人员
                             return false;
                         }
                         //todo your logic
-                    }, "common", function () {
-                        dialog.find(".date-picker").datetimepicker({
-                            autoclose: true,
-                            language: language,
-                            showMeridian: true
-                        });
-                    })
-            })
+                    }, "common")
 
+
+```
+# 弹出数值确认框
+```
+                        var dialog = $.confirmDialog("均摊", "/Basis/Component/NumberInput", {
+                            value: value,
+                            min: 0,
+                            max: 1,
+                            step: 0.000001,
+                            decimals: 8,
+                            boostat: 0.01,
+                            maxboostedstep: 0.02,
+                        }, function () {
+                            var v = dialog.find(".bootstrap-touchspin input").val();
+                        }, "common", null);
 ```
