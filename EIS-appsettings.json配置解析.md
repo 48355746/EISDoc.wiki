@@ -218,11 +218,11 @@ ftp--后续会删除，用minio代替。
 # 数据连接--必填
 ```
   "ConnectionString": {
-    "ConnectionString": "Data Source=.;Initial Catalog=FapCore60;User ID=sa;Password=***;Enlist=false;Max Pool SIZE=500;Min Pool SIZE=50;MultipleActiveResultSets=True",
+    "ConnectionString": "Data Source=.;Initial Catalog=db;User ID=sa;Password=***;Enlist=false;Max Pool SIZE=500;Min Pool SIZE=50;MultipleActiveResultSets=True",
     "Dialect": "Mssql",
     "Slaves": [
       {
-        "ConnectionString": "Data Source=.;Initial Catalog=FapCore60;User ID=sa;Password=***;Enlist=false;Max Pool SIZE=500;Min Pool SIZE=50;MultipleActiveResultSets=True",
+        "ConnectionString": "Data Source=.;Initial Catalog=db;User ID=sa;Password=***;Enlist=false;Max Pool SIZE=500;Min Pool SIZE=50;MultipleActiveResultSets=True",
         "Weight": 1,
         "Attach": 1
       }
