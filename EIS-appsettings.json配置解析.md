@@ -13,7 +13,7 @@
 ```
 EmailSuffix": "@163.com",
 ```
-# 登录首页--必填
+# 访问首页--必填
 系统登录后默认访问页面
 ```
 "FrontPage": "/Home/MainFrame#Home/Index",
