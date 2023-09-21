@@ -192,7 +192,7 @@ ftp--后续会删除，用minio代替。
     "Password": "******",
     "Security": false
   },
-``
+```
 # 短信发送--可选
 ```
   "Sms": {
@@ -203,8 +203,8 @@ ftp--后续会删除，用minio代替。
 ```
 # Wopi预览编辑offile文档---可选
 启用wopi配置，可以在线预览编辑offile文档
-* 需要部署officeonline场，https://docs.microsoft.com/zh-cn/officeonlineserver/deploy-office-online-server
-* 部署wopihost服务
+1. 需要部署officeonline场，https://docs.microsoft.com/zh-cn/officeonlineserver/deploy-office-online-server
+1. 部署wopihost服务
 ```
   "Wopi": {
     "OfficeOnlineUrl": "http://10.6.3.22", //officeonline 场地址
