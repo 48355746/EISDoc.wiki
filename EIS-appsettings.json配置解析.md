@@ -38,7 +38,7 @@ EmailSuffix": "@163.com",
 "urls": "http://*:5000;Https://*:5003",
 ```
 # 文件格式转换配置--可选
-提供文件格式转换,安装LibreOffice.exe
+提供文件格式转换（docx,xlsx)->pdf->html等,安装LibreOffice.exe
 ```
   "FileConvert": {
     "LibreOfficeExePath": "D:\\Program Files\\LibreOffice\\program\\soffice.exe"
@@ -179,4 +179,59 @@ ftp--后续会删除，用minio代替。
     "SessionToken": "",//忽略
     "SSL": false//是否为https
   },
+```
+# 邮箱服务器配置--必填
+用于发送系统邮件
+```
+  "MailKit": {
+    "Host": "smtp.****.com",
+    "Port": "25",
+    "SenderName": "信息部",
+    "SenderEmail": "ehr@**.com",
+    "Account": "ehr@**.com",
+    "Password": "******",
+    "Security": false
+  },
+``
+# 短信发送配置--可选
+```
+  "Sms": {
+    "AccessKeyId": "",
+    "AccessKeySecret": "",
+    "Api": ""
+  },
+```
+# Wopi配置---可选
+启用wopi配置，可以在线预览编辑offile文档
+* 需要部署officeonline场，https://docs.microsoft.com/zh-cn/officeonlineserver/deploy-office-online-server
+* 部署wopihost服务
+```
+  "Wopi": {
+    "OfficeOnlineUrl": "http://10.6.3.22", //officeonline 场地址
+    "HostUrl": "http://10.67.17.15:5001", //wopihost
+    "Discovery": {
+      "NetZone": "InternalHttp",
+      "RefreshInterval": "12:00:00"
+    }
+  },
+```
+# 数据连接--必填
+```
+  "ConnectionString": {
+    "ConnectionString": "Data Source=.;Initial Catalog=FapCore60;User ID=sa;Password=***;Enlist=false;Max Pool SIZE=500;Min Pool SIZE=50;MultipleActiveResultSets=True",
+    "Dialect": "Mssql",
+    "Slaves": [
+      {
+        "ConnectionString": "Data Source=.;Initial Catalog=FapCore60;User ID=sa;Password=***;Enlist=false;Max Pool SIZE=500;Min Pool SIZE=50;MultipleActiveResultSets=True",
+        "Weight": 1,
+        "Attach": 1
+      }
+    ]
+  },
+  "Thirdparty": {
+    "EHR": {
+      "ConnectionString": "Data Source=.;Initial Catalog=otherdb;User ID=sa;Password=***;",
+      "Dialect": "Mssql"
+    }
+  }
 ```
