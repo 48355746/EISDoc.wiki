@@ -1,4 +1,4 @@
-# 配置管理员账号--必填
+# 管理员账号--必填
 管理员拥有全局控制权限
 ```
 "Administrator": [ "***@163.com",.. ],
@@ -13,12 +13,12 @@
 ```
 EmailSuffix": "@163.com",
 ```
-# 登录首页配置--必填
+# 登录首页--必填
 系统登录后默认访问页面
 ```
 "FrontPage": "/Home/MainFrame#Home/Index",
 ```
-# 生产环境配置--后续会作废掉--可选
+# 生产环境--后续会作废掉--可选
 有些代码仅在此标记为1下执行
 ```
 "Production": "0",
@@ -37,14 +37,14 @@ EmailSuffix": "@163.com",
 ```
 "urls": "http://*:5000;Https://*:5003",
 ```
-# 文件格式转换配置--可选
+# 文件格式转换--可选
 提供文件格式转换（docx,xlsx)->pdf->html等,安装LibreOffice.exe
 ```
   "FileConvert": {
     "LibreOfficeExePath": "D:\\Program Files\\LibreOffice\\program\\soffice.exe"
   },
 ```
-# 缓存配置--必填
+# 系统缓存--必填
 * CacheType：Memory 内存,Distributed 分布式
 * Distributed：分布式缓存的具体配置
 * _Category_：可选Redis，SQLServer
@@ -60,7 +60,7 @@ EmailSuffix": "@163.com",
     }
   },
 ```
-# 钉钉，飞书集成配置--可选
+# 钉钉，飞书集成--可选
 审批，消息集成。配置生效后，需要在系统里面的，工作流程--钉钉设置，飞书设置 进行相应的设置。
 ```
   "Dingtalk": {
@@ -73,7 +73,7 @@ EmailSuffix": "@163.com",
     "AppSecret": "33h*********************uWo"
   },
 ```
-# 调度配置--必填
+# 系统调度--必填
 ```
   "Quartz": {
     "quartz.scheduler.instanceName": "Quartz yuanyibio Scheduler"//调度实例名称
@@ -122,7 +122,7 @@ EmailSuffix": "@163.com",
   }
 },
 ```
-# 日志配置--必填
+# 系统日志--必填
 ```
 "Serilog": {
   "MinimumLevel": {
@@ -153,7 +153,7 @@ EmailSuffix": "@163.com",
   ]
 },
 ```
-# 附件存储配置--必填
+# 附件存储--必填
 StorageType--存储类型：默认文件夹。
 RootPath--文件存储路径
 ftp--后续会删除，用minio代替。
@@ -168,7 +168,7 @@ ftp--后续会删除，用minio代替。
     }
   },
 ```
-# MinIO分布式文件存储配置--可选
+# MinIO分布式文件存储--可选
 当启用此配置后，附件如果选择的存储方式为minio时，附件仍然会上传到本地服务器文件夹下，此后minio调度会定期将文件转移到分布式文件存储，并将本地文件删除。
 ```
   "MinIO": {
@@ -180,7 +180,7 @@ ftp--后续会删除，用minio代替。
     "SSL": false//是否为https
   },
 ```
-# 邮箱服务器配置--必填
+# 邮箱服务器--必填
 用于发送系统邮件
 ```
   "MailKit": {
@@ -193,7 +193,7 @@ ftp--后续会删除，用minio代替。
     "Security": false
   },
 ``
-# 短信发送配置--可选
+# 短信发送--可选
 ```
   "Sms": {
     "AccessKeyId": "",
@@ -201,7 +201,7 @@ ftp--后续会删除，用minio代替。
     "Api": ""
   },
 ```
-# Wopi配置---可选
+# Wopi预览编辑offile文档---可选
 启用wopi配置，可以在线预览编辑offile文档
 * 需要部署officeonline场，https://docs.microsoft.com/zh-cn/officeonlineserver/deploy-office-online-server
 * 部署wopihost服务
