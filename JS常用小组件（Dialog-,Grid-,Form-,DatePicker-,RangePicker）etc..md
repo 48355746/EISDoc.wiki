@@ -45,6 +45,7 @@ $.dialogFullscreen(title, url, buttons, data, callback,footer)
     "tableName": "table1", //表
     "colNames": "Id,Fid,Ts,Remark,FileContent", //列
     "formStatus": "edit", //form status
+    "hasSubTable":true,//包含子表
     "readonlyCols": [ ], 
     "editableCols": [ ], 
     "hiddenCols": [ ], 
