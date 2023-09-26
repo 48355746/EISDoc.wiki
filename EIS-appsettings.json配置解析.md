@@ -33,6 +33,10 @@ EmailSuffix": "@163.com",
 ```
 "ExternalHostUrl": "https://collect.yuanyibio.com:8888",
 ```
+# 外网地址是否可访问登录页面
+```
+  "AllowExternalUrlAccessLoginPage": true,
+```
 # 系统启动url--可选
 ```
 "urls": "http://*:5000;Https://*:5003",
