@@ -31,7 +31,7 @@ EmailSuffix": "@163.com",
 # 外网访问地址--可选
 供外网访问，例如集成钉钉，飞书审批时，需要能被外网访问到。
 ```
-"ExternalHostUrl": "https://collect.yuanyibio.com:8888",
+"ExternalHostUrl": "https://collect.test.com:8888",
 ```
 # 外网地址是否可访问登录页面
 ```
@@ -88,7 +88,7 @@ EmailSuffix": "@163.com",
 在表ClientRedirectUris中增加客户端地址：https://localhost:5003/signin-oidc
 ```
   "oidc": {
-    "clientid": "snk.oa.mvc.hybrid",//同clients表中clientid
+    "clientid": "test.oa.mvc.hybrid",//同clients表中clientid
     "clientsecret": "secret",//同ClientSecrets表中的 value
     "authority": "http://10.67.17.16:5000"//identityServer4服务器地址
   },
