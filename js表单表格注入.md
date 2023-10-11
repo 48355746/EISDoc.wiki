@@ -91,3 +91,15 @@ $grid.onLoadCompleteEvent(function () {
     $.msg("总计：" + total);
 });
 ```
+# 单据js注入注意事项
+-view.js子表状态根据主表值改变时，需要注意表单名称。
+```
+//frm-grid-bill公共表格，双击查看时表单名称
+//frm-bill-view 单据审批中提交人查看审批历史时表单名称。
+//frm-bill-approval 审批单据时表单名称
+var $frm = $('#frm-grid-bill,#frm-bill-view,#frm-bill-approval');
+//下面操作都需要判断$frm是否存在
+if ($frm.length > 0) {
+   //to do
+}
+```
