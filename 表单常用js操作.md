@@ -91,3 +91,11 @@ $(document).off("billOnShowEvent").on("billOnShowEvent", function () {
     setSubGridValid();
 })
 ```
+## 审批时，可编辑单据读取只读单据时，需要的事件
+```
+$("#frm-bill-edit").triggerHandler("approvalViewFormLoadedEvent", [jsonData]);
+//调用
+$frm.off("approvalViewFormLoadedEvent").on("approvalViewFormLoadedEvent",function(frmJsonData){
+  //frmJsonData 为只读表单数据
+});
+```
