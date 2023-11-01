@@ -77,10 +77,29 @@ $("#formid").formSave(beforeSaveCallback, afterSaveCallback, allowTip);
 ```
 ***
 # 单据操作常用事件
-## billOnBeforeSubmitEvent 提交前校验事件，常用于校验单据。false 不通过。
+## formBeforeValideEvent 提交前校验事件，常用于校验单据。false 不通过。
 ```
-$(document).off("billOnBeforeSubmitEvent").on("billOnBeforeSubmitEvent", function () {
-    return checkAmount();
+ var chkevent = $frm.triggerHandler("formBeforeValideEvent", [$frm.getFormData()]);
+ if (chkevent === false) {
+     return false;
+ };//参数表单数据
+//触发
+    $.fn.onFormBeforeValideEvent = function (callback) {
+        return $(this).off("formBeforeValideEvent").on("formBeforeValideEvent", function (obj, data) {
+            return callback && callback(obj, data);
+        })
+    }
+//调用
+$frm.onFormBeforeValideEvent(function (obj, data) {
+    var isApplyGift = $isApplyGift.prop("checked");
+    if (isApplyGift) {
+        var rows = $gridProductGift.records();
+        if (rows == 0) {
+            $.warningMsg("请添加赠品信息!");
+            return false;
+        }
+    }
+    return true;
 })
 ```
 
