@@ -79,11 +79,12 @@ $("#formid").formSave(beforeSaveCallback, afterSaveCallback, allowTip);
 # 单据操作常用事件
 ## formBeforeValideEvent 提交前校验事件，常用于校验单据。false 不通过。
 ```
+//触发
  var chkevent = $frm.triggerHandler("formBeforeValideEvent", [$frm.getFormData()]);
  if (chkevent === false) {
      return false;
  };//参数表单数据
-//触发
+//定义
     $.fn.onFormBeforeValideEvent = function (callback) {
         return $(this).off("formBeforeValideEvent").on("formBeforeValideEvent", function (obj, data) {
             return callback && callback(obj, data);
@@ -117,4 +118,17 @@ $("#frm-bill-edit").triggerHandler("approvalViewFormLoadedEvent", [jsonData]);
 $frm.off("approvalViewFormLoadedEvent").on("approvalViewFormLoadedEvent",function(frmJsonData){
   //frmJsonData 为只读表单数据
 });
+```
+## 审批前校验事件，如果返回false，则不进行审批。
+```
+//触发
+ var appResult = $(document).triggerHandler('billOnApprovalEvent', [dialog]);
+ if (appResult === false) {
+     return;
+ }
+//定义
+$(document).off("billOnApprovalEvent").on("billOnApprovalEvent", function () {
+    //todo
+return true;//or false,false将不进行审批。
+})
 ```
