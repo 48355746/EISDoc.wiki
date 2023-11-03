@@ -37,6 +37,28 @@ $.saveData= function (tn, oper, mainData, afterSaveCallback) {}
  //存在数据,参数：tn表，filters条件，return boolean
     $.existData = function (tn, filters)
 ```
+# 求个数#
+```
+  /**
+   * 求个数
+   * @param {any} tn 表
+   * @param {any} col 个数列
+   * @param {any} filters 过滤条件
+   * @returns
+   */
+$.dataCount = function (tn,col, filters) 
+```
+# 求和
+```
+    /**
+     * 求和
+     * @param {any} tn 表
+     * @param {any} col 求和列
+     * @param {any} filters 过滤条件
+     * @returns
+     */
+    $.dataSum = function (tn, col, filters)
+```
 # 访问webapi的ajaxPost方法
 ```
 //参数：async =false 为同步调用
