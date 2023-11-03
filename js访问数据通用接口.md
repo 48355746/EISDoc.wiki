@@ -37,7 +37,7 @@ $.saveData= function (tn, oper, mainData, afterSaveCallback) {}
  //存在数据,参数：tn表，filters条件，return boolean
     $.existData = function (tn, filters)
 ```
-# 求个数#
+# 求个数
 ```
   /**
    * 求个数
