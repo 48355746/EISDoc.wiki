@@ -32,7 +32,16 @@ $.dialogLarge(title, url, buttons, data, callback,footer)
 ```
 $.dialogFullscreen(title, url, buttons, data, callback,footer)
 ```
-
+# 弹出等待框
+```
+//api,
+//参数msg:等待框提示语，可null
+ $.loading = function (msg)
+//弹出等待框
+var dialog= $.loading();
+//关闭等待框
+$.close(dialog);
+```
 # 弹出确认表单(Form)对话框（确认的时候保存单据信息）
 * $.confirmFormDialog(title, dataFormModel, initCallback, okCallback) 
 ## 参数说明
