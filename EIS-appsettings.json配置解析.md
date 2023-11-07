@@ -77,6 +77,14 @@ EmailSuffix": "@163.com",
     "AppSecret": "33h*********************uWo"
   },
 ```
+# e签宝集成--可选
+电子签
+```
+  "Esign": {
+    "AppKey": "7438986572",
+    "AppSecret": "b89501f3e1db0ed0bb0e01f635c4932c"
+  }
+```
 # 系统调度--必填
 ```
   "Quartz": {
@@ -92,6 +100,14 @@ EmailSuffix": "@163.com",
     "clientsecret": "secret",//同ClientSecrets表中的 value
     "authority": "http://10.67.17.16:5000"//identityServer4服务器地址
   },
+```
+# Open Api 向第三方开放api时采用JWT认证--可选
+```
+  "Jwt": {
+    "Issuer": "eis",
+    "Audience": "your_audience",--受众，暂无启用
+    "SecretKey": "splTjuUzqGch2sJyJ5z5rYqQ1nRwW8mABdUZ24v/k6BgesBFdQrtYvmkainCcMkdWJLW8SN+/PPdVaOgo9CyBg=="
+  }
 ```
 # 其它三方登录集成--可选
 ```
