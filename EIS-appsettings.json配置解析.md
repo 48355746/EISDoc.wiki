@@ -95,10 +95,10 @@ EmailSuffix": "@163.com",
 启动此配置，系统将使用IdentityServer4登录，需要在数据库IdentityServer4中的表：Clients中增加此客户端：ClientId和表ClientSecrets中增加ClientSecret。
 在表ClientRedirectUris中增加客户端地址：https://localhost:5003/signin-oidc
 ```
-  "oidc": {
-    "clientid": "test.oa.mvc.hybrid",//同clients表中clientid
-    "clientsecret": "secret",//同ClientSecrets表中的 value
-    "authority": "http://10.67.17.16:5000"//identityServer4服务器地址
+  "Oidc": {
+    "ClientId": "test.oa.mvc.hybrid",//同clients表中clientid
+    "ClientSecret": "secret",//同ClientSecrets表中的 value
+    "Authority": "http://10.67.17.16:5000"//identityServer4服务器地址
   },
 ```
 # Open Api 向第三方开放api时采用JWT认证--可选
