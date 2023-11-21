@@ -78,11 +78,15 @@ EmailSuffix": "@163.com",
   },
 ```
 # e签宝集成--可选
-电子签
+电子签署，审批通过的合同发起电子签署于e签宝软件。
+业务菜单：电子签署（OA/Esign/Index）
+参数：Host e签宝接口访问主机地址，Whitelist e签宝ip地址，访问本地回调，本地验证ip时使用，仅限此IP地址可调用。
 ```
   "Esign": {
+    "Host": "smlopenapi.esign.cn", //openapi.esign.cn正式
     "AppKey": "7438986572",
-    "AppSecret": "b89501f3e1db0ed0bb0e01f635c4932c"
+    "AppSecret": "b89501f3e1db0ed0bb0e01f635c4932c",
+    "Whitelist": "47.96.79.204;118.31.35.8"
   }
 ```
 # 系统调度--必填
