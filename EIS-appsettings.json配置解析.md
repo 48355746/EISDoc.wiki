@@ -97,7 +97,7 @@ EmailSuffix": "@163.com",
 ```
 # OpenIdConnect（IdentityServer4）集成--可选
 启动此配置，系统将使用IdentityServer4登录，需要在数据库IdentityServer4中的表：Clients中增加此客户端：ClientId和表ClientSecrets中增加ClientSecret。
-在表ClientRedirectUris中增加客户端地址：https://localhost:5003/signin-oidc
+在表ClientRedirectUris中增加客户端地址：https://localhost:5003/signin-oidc,ClientScopes表内容 Scope字段内容包含这两项： openid,profile
 ```
   "Oidc": {
     "ClientId": "test.oa.mvc.hybrid",//同clients表中clientid
