@@ -66,6 +66,29 @@ $.ajaxPost = function (url, data, callback,async){}
 ```
 # 查询数据
 ```
+/**
+ * 获取首条数据
+ * @param {any} options
+ * {
+    "table": "FapTestDemo",
+    "columns": "*",
+    "exceptColumns": [],
+    "orderbyAsc": "Id",
+    "filters": {
+        "groupOp": "AND",
+        "rules": [
+            { "field": "TextArea", "op": "nu", "data": "" },
+            { "field": "IsTrue", "op": "eq", "data":false }
+        ]
+    }
+}
+ * @returns object firstData
+ */
+$.getData = function (options) {}
+//demo
+var price=$.getData({}).price;
+
+
     /**
      * 查询数据
      * @param {any} options 查询参数
