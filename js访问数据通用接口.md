@@ -82,9 +82,10 @@ $.ajaxPost = function (url, data, callback,async){}
             ]
         }
     }
-     * @param {any} callback 参数：数据列表
+     * @param {any} callback 参数：数据列表 function(datalist){}
+    * @param {bool} async 是否异步，默认true
      */
-    $.queryData = function (options, callback) {};
+    $.queryData = function (options, callback,async) {};
 //demo
 $.queryData( {
         "table": "FapTestDemo",
