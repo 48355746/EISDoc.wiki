@@ -66,8 +66,9 @@ $.ajaxPost = function (url, data, callback,async){}
 ```
 # 查询数据
 ```
+## 获取首条数据
 /**
- * 获取首条数据
+ * 获取首条数据，无则为undifined
  * @param {any} options
  * {
     "table": "FapTestDemo",
@@ -87,7 +88,7 @@ $.ajaxPost = function (url, data, callback,async){}
 $.getData = function (options) {}
 //demo
 var price=$.getData({}).price;
-
+## 查询数据
 
     /**
      * 查询数据
