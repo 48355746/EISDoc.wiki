@@ -64,10 +64,12 @@ $.dataCount = function (tn,col, filters)
 //参数：async =false 为同步调用
 $.ajaxPost = function (url, data, callback,async){}
 ```
-# 获取实体数据
+# 查询数据
 ```
-$.ajaxPost("/basis/api/core/data/list",
-    {
+    /**
+     * 查询数据
+     * @param {any} options 查询参数
+     * {
         "table": "FapTestDemo",
         "columns": "*",
         "exceptColumns": [],
@@ -79,9 +81,26 @@ $.ajaxPost("/basis/api/core/data/list",
                 { "field": "IsTrue", "op": "eq", "data":false }
             ]
         }
-    }, function (datalist) {
-        alert(JSON.stringify(datalist));
-})
+    }
+     * @param {any} callback 参数：数据列表
+     */
+    $.queryData = function (options, callback) {
+        $.ajaxPost("/basis/api/core/data/list", options, callback);
+    };
+//demo
+$.queryData( {
+        "table": "FapTestDemo",
+        "columns": "*",
+        "exceptColumns": [],
+        "orderbyAsc": "Id",
+        "filters": {
+            "groupOp": "AND",
+            "rules": [
+                { "field": "TextArea", "op": "nu", "data": "" },
+                { "field": "IsTrue", "op": "eq", "data":false }
+            ]
+        }
+    },function(datalist){});
 ```
 ## 参数QueryOptions说明
 ```
