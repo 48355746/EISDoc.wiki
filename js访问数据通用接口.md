@@ -84,9 +84,7 @@ $.ajaxPost = function (url, data, callback,async){}
     }
      * @param {any} callback 参数：数据列表
      */
-    $.queryData = function (options, callback) {
-        $.ajaxPost("/basis/api/core/data/list", options, callback);
-    };
+    $.queryData = function (options, callback) {};
 //demo
 $.queryData( {
         "table": "FapTestDemo",
