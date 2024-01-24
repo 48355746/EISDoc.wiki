@@ -80,12 +80,15 @@ $.close(dialog);
 
 # 弹出表格(Grid)窗口
 ```
-$.dialogLarge("视频播放统计", "/Basis/Component/GridSection", null, {
+$.showDataGrid = function (title, gridModel, initCallback,size){}
+//demo
+var gridModel={
     "ctrlId": "watch",
     "table": "FapVideoWatchStat",
     "columns":"*",
     "filters": $.groups().rule('AnnexUid', 'eq', fid).getFilters()
-},
+};
+$.showDataGrid("视频播放统计",gridModel,
 function() {
     var $gid = $("#grid-watch");
     $gid.onGridCompleteEvent(function() {
