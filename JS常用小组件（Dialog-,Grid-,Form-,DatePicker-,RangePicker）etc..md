@@ -100,15 +100,16 @@ function() {
 ```
 # 弹出树(Tree)页面（表必须有层级特性）
 ```
-//@TableName 层级表名
-$.dialog('<i class="ace-icon fa fa-arrows"></i> 移动到', "/Basis/Component/TreeSection?tn=@TableName", buttons,
-function() {
-    //弹出后回调函数
-});
+//entity 层级表名
+$.showDataTree = function (title, entity, buttons, initCallback, size) {}
+//demo
+$.showDataTree('移动到','LevelTable');
 ```
 # 弹出树表(TreeGrid)页面
 ```
-$.confirmDialog("选择库存商品", "/Basis/Component/TreeGridSection", {
+$.showTreeGrid = function (title, treegridModel, buttons, initCallback, size) {}
+//demo
+var treeGridModel={
     "treeEntity": "LabStockClassification",
     //树表
     "gridEntity": "LabStock",
@@ -117,86 +118,98 @@ $.confirmDialog("选择库存商品", "/Basis/Component/TreeGridSection", {
     //表格中的关联字段
     "gridCols": "*" //表格展示列
     "gridFilters":$.groups().rule('AnnexUid', 'eq', fid).getFilters()
-},
-function() {
-    var data = $("#grid-tg").getSelectedRow();
-    if (data === null) {
-        return;
-    }
-},
-"large");
+};
+$.showTreeGrid("选择库存商品",treeGridModel)
+
 ```
 # 员工选择(Employee selector dialog)确认框
 ```
-//isMulti 是否多选
-//GetResults();返回多选数据[{"name":"zhangsan","code":"1015186658020036608"}]
-//GetResult();返回单个数据{name,code}
-var dialog= $.confirmDialog('<i class="ace-icon fa fa-search "></i> 抄送人员选择', '/Basis/Component/EmployeeSelector', { "isMulti": true }, function () {
-        var res = GetResults();
-        //确认后方法
-   }, 'large', function () {
-       dialog.find('.modal-body').addClass("no-padding");
-       //初始化方法
-   });
+   /**
+    * 显示员工选择框
+    * @param {any} title 标题
+    * @param {any} isMulti 是否多选
+    * @param {any} okCallback 确认事件，参数为选中的行数据。
+    */
+   $.showStaffSelector = function (title, isMulti, okCallback) {}
+
+返回多选数据[{"name":"zhangsan","code":"1015186658020036608"}]
+返回单个数据{name,code}
+$.showStaffSelector('选择员工',true,function(rds){});
 ```
 # 普通选择表格(grid selector dialog)确认框
 ```
-//GetResults();返回多选数据[{"name":"zhangsan","code":"1015186658020036608"}]
-//GetResult();返回单个数据{name,code}
-var dialog= $.confirmDialog('<i class="ace-icon fa fa-search "></i> 抄送人员选择', '/Basis/Component/Selector', {"tn":"table1","cols":"*","filters":{}, "multi": true,"idCol":"Fid","nameCol":"Name" }, function () {
-        var res = GetResults();
-        //确认后方法
-   }, 'large', function () {
-       dialog.find('.modal-body').addClass("no-padding");
-       //初始化方法
-   });
+    /**
+     * 通用选择
+     * @param {any} title
+     * @param {any} selModel {"tn":"table1","cols":"*","filters":{}, "multi": true,"idCol":"Fid","nameCol":"Name" }
+     * @param {any} okCallback 多选 [{"name":"zhangsan","code":"1015186658020036608"}]，单选 {name,code}
+     */
+    $.showCommonSelector = function (title, selModel, okCallback) {}
+//demo
+$.showCommonSelector('抄送人员选择',{"tn":"table1","cols":"*","filters":{}, "multi": true,"idCol":"Fid","nameCol":"Name" },function(rd){
+//rd为返回的数据
+})
+
 ```
 # 日期选择框
 ```
-        var dialog = $.confirmDialog('对话框标题', "/Basis/Component/DatePicker", { "currTime": '2023-01-01',"minTime":'',"maxTime":'' }, function () {
-            var date = dialog.find(".date-picker").val();
-            if (date === "") {
-                $.warningMsg("请选择日期");
-                return false;
-            }
-            //todo your logic
-        }, "small")
+    /**
+     * 日期选择框
+     * @param {any} title 标题
+     * @param {any} dateModel { "currTime": '2023-01-01', "minTime": '', "maxTime": '' }
+     * @param {any} okCallback 参数为 日期
+     */
+    $.showDateSelector = function (title, dateModel, okCallback) {}
+//demo
+ $.showDateSelector('对话框标题',{ "currTime": '2023-01-01',"minTime":'',"maxTime":'' },function(date){});
 
 ```
 # 日期范围选择框
 ```
-               var dialog = $.confirmDialog('计算区间', "/Basis/Component/RangePicker",
-                    {
+    /**
+     * 日期范围选择
+     * @param {any} title 标题
+     * @param {any} dateRangeModel {
+                "startTime": '2023-01-01',
+                "endTime": '2023-02-05',
+                "startMinTime": '',
+                "startMaxTime": '',
+                "endMinTime": '',
+                "endMaxTime": ''
+            }
+     * @param {any} okCallback
+     */
+    $.showDateRangeSelector = function (title, dateRangeModel, okCallback) {}
+//demo
+ $.showDateRangeSelector('计算区间',{
                         "startTime": '2023-01-01',
                         "endTime": '2023-02-05',
                         "startMinTime": '',
                         "startMaxTime": '',
                         "endMinTime": '',
                         "endMaxTime": ''
-                    },
-                    function () {
-                        var startDate = dialog.find(".start").val();
-                        var endDate = dialog.find(".end").val();
-                        if (startDate === '') {
-                            $.warningMsg("开始日期必须填写");
-                            return false;
-                        }
-                        if (endDate === '') {
-                            $.warningMsg("结束日期必须填写");
-                            return false;
-                        }
-                        if (endDate < startDate) {
-                            $.warningMsg("开始日期不能大于结束日期");
-                            return false;
-                        }
-                        //todo your logic
-                    }, "common")
-
+                    },function(startDate,endDate){})
 
 ```
 # 弹出数值确认框
 ```
-                        var dialog = $.confirmDialog("均摊", "/Basis/Component/NumberInput", {
+    /**
+     * 数字确认框
+     * @param {any} title 标题
+     * @param {any} numberModel {
+            value: value,
+            min: 0,
+            max: 1,
+            step: 0.000001,
+            decimals: 8,
+            boostat: 0.01,
+            maxboostedstep: 0.02,
+        }
+     * @param {any} okCallback 参数为数值
+     */
+    $.showNumberSelector = function (title, numberModel, okCallback) {}
+//demo
+$.showNumberSelector("均摊",{
                             value: value,
                             min: 0,
                             max: 1,
@@ -204,7 +217,6 @@ var dialog= $.confirmDialog('<i class="ace-icon fa fa-search "></i> 抄送人员
                             decimals: 8,
                             boostat: 0.01,
                             maxboostedstep: 0.02,
-                        }, function () {
-                            var v = dialog.find(".bootstrap-touchspin input").val();
-                        }, "common", null);
+                        },function(numberValue){})
+                       
 ```
