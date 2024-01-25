@@ -124,13 +124,16 @@ $.showTreeGrid("选择库存商品",treeGridModel)
 ```
 # 员工选择(Employee selector dialog)确认框
 ```
-   /**
+    /**
     * 显示员工选择框
     * @param {any} title 标题
-    * @param {any} isMulti 是否多选
-    * @param {any} okCallback 确认事件，参数为选中的行数据。
+    * @param {any} isMulti 是否多选 boolean
+    * @param {any} okCallback 确认事件，参数为选中的行数据。       
+    * @param {any} size 窗口大小
+    * @param {any} initCallback 初始化回调
+    * @returns
     */
-   $.showStaffSelector = function (title, isMulti, okCallback) {}
+    $.showStaffSelector = function (title, isMulti, okCallback, size, initCallback) {
 
 返回多选数据[{"name":"zhangsan","code":"1015186658020036608"}]
 返回单个数据{name,code}
@@ -139,12 +142,14 @@ $.showStaffSelector('选择员工',true,function(rds){});
 # 普通选择表格(grid selector dialog)确认框
 ```
     /**
-     * 通用选择
+     * 通用表格选择
      * @param {any} title
      * @param {any} selModel {"tn":"table1","cols":"*","filters":{}, "multi": true,"idCol":"Fid","nameCol":"Name" }
      * @param {any} okCallback 多选 [{"name":"zhangsan","code":"1015186658020036608"}]，单选 {name,code}
+     * @param {any} size 窗口大小
+     * @param {any} initCallback 初始化回调
      */
-    $.showCommonSelector = function (title, selModel, okCallback) {}
+    $.showCommonSelector = function (title, selModel, okCallback, size, initCallback) {
 //demo
 $.showCommonSelector('抄送人员选择',{"tn":"table1","cols":"*","filters":{}, "multi": true,"idCol":"Fid","nameCol":"Name" },function(rd){
 //rd为返回的数据
