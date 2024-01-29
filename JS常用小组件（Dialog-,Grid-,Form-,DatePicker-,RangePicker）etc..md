@@ -149,9 +149,9 @@ $.showStaffSelector('选择员工',true,function(rds){});
      * @param {any} size 窗口大小
      * @param {any} initCallback 初始化回调
      */
-    $.showCommonSelector = function (title, selModel, okCallback, size, initCallback) {
+    $.showDataGridSelector = function (title, selModel, okCallback, size, initCallback) {
 //demo
-$.showCommonSelector('抄送人员选择',{"tn":"table1","cols":"*","filters":{}, "multi": true,"idCol":"Fid","nameCol":"Name" },function(rd){
+$.showDataGridSelector('抄送人员选择',{"tn":"table1","cols":"*","filters":{}, "multi": true,"idCol":"Fid","nameCol":"Name" },function(rd){
 //rd为返回的数据
 })
 
