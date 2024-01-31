@@ -80,7 +80,7 @@ $.close(dialog);
 
 # 弹出表格(Grid)窗口
 ```
-$.showDataGrid = function (title, gridModel, initCallback,size){}
+$.showDataGrid = function (title, gridModel, buttons, initCallback, size){}
 //demo
 var gridModel={
     "ctrlId": "watch",
@@ -88,7 +88,7 @@ var gridModel={
     "columns":"*",
     "filters": $.groups().rule('AnnexUid', 'eq', fid).getFilters()
 };
-$.showDataGrid("视频播放统计",gridModel,
+$.showDataGrid("视频播放统计",gridModel,null,
 function() {
     var $gid = $("#grid-watch");
     $gid.onGridCompleteEvent(function() {
