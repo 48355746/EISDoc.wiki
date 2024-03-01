@@ -101,9 +101,11 @@ function() {
 # 弹出树(Tree)页面（表必须有层级特性）
 ```
 //entity 层级表名
-$.showDataTree = function (title, entity, buttons, initCallback, size) {}
+$.showDataTree = function (title, treeModel, buttons, initCallback, size) {}
 //demo
-$.showDataTree('移动到','LevelTable');
+$.showDataTree('移动到',{entity:'LevelTable'});
+//or
+$.showDataTree('移动到',{dataUrl:'/../.',plugins:'CheckBox'});
 ```
 # 弹出树表(TreeGrid)页面
 ```
