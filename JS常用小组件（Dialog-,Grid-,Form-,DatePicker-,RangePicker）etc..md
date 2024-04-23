@@ -1,3 +1,24 @@
+# 通用弹出窗口
+```
+$.bootboxDialog = function (options){},
+### 参数：
+* title:标题
+* size:窗口大小small common  large fullscreen
+* message:内容
+* url:内容url
+* buttons 按钮集合{}
+* fullscreen 右上角 全屏按钮 true false
+* footer 操作按钮位置是否在页脚，默认在页头。true false。
+* callback 根据url初始化内容后回调函数。function
+* onEscape 关闭窗口事件function
+### 示例 
+var dialog=$.bootboxDialog({title:'标题',size:'common',buttons:{ cancel: {
+     label: $.lang("cancel", "取消"),
+     className: "btn-default"
+ }},footer:true,onEscape:function(){}});
+//最大化事件
+dialog.off("onFullscreen").on("onFullscreen", function (obj, isfull) {})
+```
 # 常规弹出窗口
 ```
 $.dialog(title, url, buttons, data, callback,footer)
