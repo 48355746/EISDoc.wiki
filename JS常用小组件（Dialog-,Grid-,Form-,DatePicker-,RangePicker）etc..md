@@ -101,7 +101,7 @@ $.close(dialog);
 
 # 弹出表格(Grid)窗口
 ```
-$.showDataGrid = function (title, gridModel, buttons, initCallback, size){}
+$.showDataGrid = function (title, gridModel, buttons, initCallback, size,footer,closeCallback){}
 //demo
 var gridModel={
     "ctrlId": "watch",
