@@ -63,9 +63,9 @@ $("#CtrlId").addDbNameRule();
 ```
 $("#frm-bill").validate().element($("#OurCompany"));
 ```
-# 移除校验规则
+# 移除校验规则,ruleName规则名称，为空会清除所有规则。
 ```
-$("#CtrlId").removeValidationRule();
+$("#CtrlId").removeValidationRule(ruleName);
 ```
 # 控件错误消息
 ```
