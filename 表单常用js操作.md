@@ -31,9 +31,33 @@ $("#CtrlId").readonly();
 ```
 $("#CtrlId").unreadonly();
 ```
-# 添加必填校验规则
+# 添加校验规则
 ```
-$("#CtrlId").addRequiredRule("此控件必填");
+//必填规则 message提示消息
+$("#CtrlId").addRequiredRule(message);
+//附件必上传规则 uid附件值，message提示消息
+$("#CtrlId").addFileRequiredRule(uid,message);
+//大于规则 obj控件('#CtrlId')或值(1)，message提示消息
+$("#CtrlId").addGtRule(obj, message);
+//大于等于规则 obj控件('#CtrlId')或值(1)，message提示消息
+$("#CtrlId").addGeRule(obj, message);
+//小于规则 obj控件('#CtrlId')或值(1)，message提示消息
+$("#CtrlId").addLtRule(obj, message);
+//小于等于规则 obj控件('#CtrlId')或值(1)，message提示消息
+$("#CtrlId").addLeRule(obj, message);
+//大于日期规则 obj控件('#CtrlId')或值(1)，message提示消息
+$("#CtrlId").addGtDateRule(obj, message);
+//大于等于日期规则 obj控件('#CtrlId')或值(1)，message提示消息
+$("#CtrlId").addGeDateRule(obj, message);
+//小于日期规则 obj控件('#CtrlId')或值(1)，message提示消息
+$("#CtrlId").addLtDateRule(obj, message);
+//小于等于规则 obj控件('#CtrlId')或值(1)，message提示消息
+$("#CtrlId").addLeDateRule(obj, message);
+//拼音规则
+$("#CtrlId").addPinYinRule();
+//数据库表名，字段名称规则
+$("#CtrlId").addDbNameRule();
+
 ```
 # 触发某字段校验
 ```
@@ -42,6 +66,14 @@ $("#frm-bill").validate().element($("#OurCompany"));
 # 移除校验规则
 ```
 $("#CtrlId").removeValidationRule();
+```
+# 控件错误消息
+```
+//提示错误消息
+$("#CtrlId").showErrorMsg(message);
+//移除错误消息
+$("#CtrlId").removeErrorMsg();
+
 ```
 
 ***
