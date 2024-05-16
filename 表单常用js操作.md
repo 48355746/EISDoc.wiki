@@ -109,6 +109,20 @@ $("#formid").formSave(beforeSaveCallback, afterSaveCallback, allowTip);
 ```
 ***
 # 单据操作常用事件
+## 表单加载完成事件，包括子表也加载完成
+```
+    /**
+     * 表单加载完成事件，包括子表也加载完成
+     * @param {any} callback 参数obj，fs表单状态add edit view
+     * @returns
+     */
+    $.fn.onFormLoadedEvent = function (callback) {
+        return $(this).off("formLoadedEvent").on("formLoadedEvent", function (obj, fs) {
+            return callback && callback(obj, fs);
+        })
+    }
+
+```
 ## formBeforeValideEvent 提交前校验事件，常用于校验单据。false 不通过。
 ```
 //触发
