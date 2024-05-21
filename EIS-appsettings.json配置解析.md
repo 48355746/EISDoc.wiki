@@ -161,6 +161,7 @@ EmailSuffix": "@163.com",
 * EndpointName 终结点
 * Host 请求主机 10.67.17.15:5005
 * Protocol  HTTP/1.1
+* QueryString
 * RequestId HttpContext.TraceIdentifier，一个请求一个id
 * RequestMethod  GET
 * RequestPath  /Basis/api/core/menu/badge
