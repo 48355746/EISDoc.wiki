@@ -148,6 +148,29 @@ EmailSuffix": "@163.com",
 ```
 # 系统日志--必填
 ```
+//参数
+* ActionId  mvc action id
+* ActionName mvc action name
+* Broswer 浏览器
+* CommandJson sql JSON格式
+* CommandString sql 
+* ConnectionId HttpContext.Connection.Id  标识一个特定的HTTP连接 在同一个连接上的所有请求都将共享同一个ConnectionId
+* ContentType 请求内容类型
+* DurationMilliseconds sql执行耗时
+* Elapsed 请求耗时
+* EndpointName 终结点
+* Host 请求主机 10.67.17.15:5005
+* Protocol  HTTP/1.1
+* RequestId HttpContext.TraceIdentifier，一个请求一个id
+* RequestMethod  GET
+* RequestPath  /Basis/api/core/menu/badge
+* RouteData {action: 'GetMenuBadge', area: 'Basis', controller: 'BasisApi'}
+* Scheme http
+* SourceContext  Serilog.AspNetCore.RequestLoggingMiddleware
+* StatusCode 200
+* User 用户
+* ValidationState 校验状态
+
 "Serilog": {
   "MinimumLevel": {
     "Default": "Debug", //"Verbose",  "Debug",  "Information",  "Warning",  "Error",
@@ -161,7 +184,7 @@ EmailSuffix": "@163.com",
       "Name": "File",
       "Args": {
         "path": "/eis/logs/log-.txt",
-        "outputTemplate": "[{Timestamp:HH:mm:ss} {Level}] {UserName} {RequestPath} {IPAddress} {Broswer} {SourceContext}{NewLine}{Message:lj}{NewLine}{Exception}{NewLine}",
+        "outputTemplate": "[{Timestamp:HH:mm:ss} {Level}] {User} {RequestPath} {Host} {Broswer} {SourceContext}{NewLine}{Message:lj}{NewLine}{Exception}{NewLine}",
         "rollingInterval": "Day",
         "retainedFileCountLimit": 31
       }
@@ -171,7 +194,7 @@ EmailSuffix": "@163.com",
       "Args": {
         "theme": "Serilog.Sinks.SystemConsole.Themes.AnsiConsoleTheme::Code, Serilog.Sinks.Console",
         //"theme": "Serilog.Sinks.SystemConsole.Themes.SystemConsoleTheme::Literate, Serilog.Sinks.Console",
-        "outputTemplate": "[{Timestamp:HH:mm:ss} {Level:u3}] {UserName} {Message:lj} <s:{SourceContext}>{NewLine}{Exception}"
+        "outputTemplate": "[{Timestamp:HH:mm:ss} {Level:u3}] {User} {Message:lj} <s:{SourceContext}>{NewLine}{Exception}"
       }
     }
   ]
