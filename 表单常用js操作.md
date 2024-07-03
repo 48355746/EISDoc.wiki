@@ -53,6 +53,8 @@ $("#CtrlId").addGeDateRule(obj, message);
 $("#CtrlId").addLtDateRule(obj, message);
 //小于等于规则 obj控件('#CtrlId')或值(1)，message提示消息
 $("#CtrlId").addLeDateRule(obj, message);
+//相等校验规则，targetId 目标控件 ('#CtrlId')，message 提示消息
+$("#CtrlId").addEqualToRule(targetId,message);
 //拼音规则
 $("#CtrlId").addPinYinRule();
 //数据库表名，字段名称规则
