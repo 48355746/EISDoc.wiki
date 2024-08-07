@@ -180,3 +180,18 @@ $(document).off("billOnApprovalEvent").on("billOnApprovalEvent", function () {
 return true;//or false,false将不进行审批。
 })
 ```
+## select2 隐藏某些option
+```
+//state属性id为option value，text为option text
+//templateResult方法，返回null，option会隐藏。
+        $reasonDetail.select2({
+            width: '100%',
+            templateResult: function (state) {
+               var typeReg = RegExp("^(02|03)");
+               if (typeReg.test(state.id)) {
+                   return null;//不显示
+                }
+                return state.text;
+            }
+        });
+```
