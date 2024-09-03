@@ -77,16 +77,21 @@ $("#jqgridId").getAllRows();
 ```
 $("#jqgridId").setSelection(rowid);
 ```
-# 刷新数据
+# 刷新数据，保留所有条件
 ```
 //不改变当前页
 $("#jqgridId").refresh();
 ```
-# 根据条件重新加载数据
+# 根据条件重新加载数据,替换全局条件
 ```
 //重新load第一页
 var filters = { "groupOp": "AND", rules: [{ "field": "RoleUid", "op": "eq", "data": roleid }, { "field": "MenuUid", "op": "eq", "data": menuid }, { "field": "GridId", "op": "eq", "data": gridid }] };
 $("#jqgridId").reload(filters);
+```
+# 根据条件过滤数据，保留全局条件
+```
+var filters = { "groupOp": "AND", rules: [{ "field": "RoleUid", "op": "eq", "data": roleid }, { "field": "MenuUid", "op": "eq", "data": menuid }, { "field": "GridId", "op": "eq", "data": gridid }] };
+$("#jqgridId").search(filters);
 ```
 # 求jqgrid某列的合计
 ```
