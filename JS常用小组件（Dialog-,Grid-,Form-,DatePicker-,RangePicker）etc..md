@@ -63,7 +63,7 @@ var dialog= $.loading();
 //关闭等待框
 $.close(dialog);
 ```
-# 弹出确认表单(Form)对话框（确认的时候保存单据信息）
+# 弹出表单(Form)对话框（确认的时候保存单据信息）
 * $.confirmFormDialog(title, dataFormModel, initCallback, okCallback) 
 ## 参数说明
 * title窗口标题
@@ -83,6 +83,19 @@ $.close(dialog);
     "showableCols": [ ], 
     "defaultData": { }
 }
+
+    /**
+     * 弹出form表单
+     * @param {any} title
+     * @param {any} formModel
+     * @param {any} buttons
+     * @param {any} initCallback
+     * @param {any} size
+     * @param {any} footer
+     * @param {any} closeCallback
+     * @returns
+     */
+    $.showDataForm = function (title, formModel, buttons, initCallback, size, footer, closeCallback) {
 ```
 * initCallback初始化函数
 * okCallback回调函数
@@ -247,4 +260,56 @@ $.showNumberSelector("均摊",{
                             maxboostedstep: 0.02,
                         },function(numberValue){})
                        
+```
+# 代码编辑器
+```
+    /**
+     * 代码编辑器,需要引入winbox.js
+     * @param {any} title 窗口标题
+     * @param {any} language 代码语言 java javascript
+     * @param {any} code 代码内容
+     * @param {any} closeCallback 关闭回调函数，参数为代码内容
+     * @returns
+     */
+    $.codeEditor = function (title, language, code, closeCallback) {}
+    /**
+     * 脚本编辑器
+     * @param {any} sqlScript
+     * @param {any} table1
+     * @param {any} table2
+     * @param {any} okCallback
+     * @param {any} clearCallback
+     */
+    $.sqlScriptEditor = function (sqlScript, table1, table2, okCallback, clearCallback) {}
+    /**
+     * 条件编辑器
+     * @param {any} condition
+     * @param {any} table
+     * @param {any} okCallback
+     */
+    $.conditionEditor = function (condition, table, okCallback) {}
+    /**
+     * 公式编辑器
+     * @param {any} formulaCaseUid 公式套UID
+     * @param {any} okCallback
+     */
+    $.formulaEditor = function (formulaCaseUid,okCallback) {
+
+```
+# 加载表格表单
+```
+    /**
+     * load data grid
+     * @param {any} gridModel 
+     * @param {any} initCallback loaded function
+     * @returns
+     */
+    $.fn.loadDataGrid = function (gridModel, initCallback) {}
+    /**
+     * load data form
+     * @param {any} formModel
+     * @param {any} initCallback
+     * @returns
+     */
+    $.fn.loadDataForm = function (formModel, initCallback) {}
 ```
