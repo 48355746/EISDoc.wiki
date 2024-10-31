@@ -95,27 +95,20 @@ EmailSuffix": "@163.com",
     "quartz.scheduler.instanceName": "Quartz yuanyibio Scheduler"//调度实例名称
   },
 ```
-# OpenIdConnect（IdentityServer4）集成--可选
-启动此配置，系统将使用IdentityServer4登录，需要在数据库IdentityServer4中的表：Clients中增加此客户端：ClientId和表ClientSecrets中增加ClientSecret。
-在表ClientRedirectUris中增加客户端地址：https://localhost:5003/signin-oidc,ClientScopes表内容 Scope字段内容包含这两项： openid,profile
-```
-  "Oidc": {
-    "ClientId": "test.oa.mvc.hybrid",//同clients表中clientid
-    "ClientSecret": "secret",//同ClientSecrets表中的 value
-    "Authority": "http://10.67.17.16:5000"//identityServer4服务器地址
-  },
-```
-# Open Api 向第三方开放api时采用JWT认证--可选
-```
-  "Jwt": {
-    "Issuer": "eis",
-    "Audience": "your_audience",--受众，暂无启用
-    "SecretKey": "splTjuUzqGch2sJyJ5z5rYqQ1nRwW8mABdUZ24v/k6BgesBFdQrtYvmkainCcMkdWJLW8SN+/PPdVaOgo9CyBg=="
-  }
-```
-# 其它三方登录集成--可选
+
+# 外部登录集成--可选
 ```
 "Authentication": {
+    "Oidc": {
+      "ClientId": "your_clientid",
+      "ClientSecret": "your_secret",
+      "Authority": "https://localhost:5001"
+    },
+    "Jwt": {
+      "Issuer": "your_issuer",
+      "Audience": "your_audience",
+      "SecretKey": "your_secretkey"
+    },
   "QQ": {
     "ClientId": "**********",
     "ClientSecret": "**********"
