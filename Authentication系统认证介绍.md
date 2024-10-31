@@ -1,4 +1,5 @@
-# 外部认证,支持钉钉，飞书，微信，工作微信，微博，Alipay，QQ，google，github等。
+# 外部认证
+* 支持钉钉，飞书，微信，工作微信，微博，Alipay，QQ，google，github等。
 ```
 //appsettings.json配置如下
   "Authentication": {
