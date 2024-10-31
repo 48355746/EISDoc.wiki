@@ -84,48 +84,57 @@ EmailSuffix": "@163.com",
   },
 ```
 
-# 外部登录集成--可选
+# 外部认证集成--可选，集成钉钉或飞书后，审批服务自动应用。
 ```
-"Authentication": {
+  "Authentication": {
     "Oidc": {
+      "ClientId": "snk.oa.mvc.hybrid",
+      "ClientSecret": "secret",
+      "Authority": "http://identityserver4"
+    },
+    "Dingtalk": {
       "ClientId": "your_clientid",
       "ClientSecret": "your_secret",
-      "Authority": "https://localhost:5001"
+      "AgentId": 1601563632,
+    },
+    "Feishu": {
+      "ClientId": "your_clientid",
+      "ClientSecret": "your_secret"
     },
     "Jwt": {
       "Issuer": "your_issuer",
       "Audience": "your_audience",
-      "SecretKey": "your_secretkey"
+      "SecretKey": "your_secret"
     },
-  "QQ": {
-    "ClientId": "**********",
-    "ClientSecret": "**********"
-  },
-  "Weixin": {
-    "ClientId": "**********",
-    "ClientSecret": "**********"
-  },
-  "WorkWeixin": {
-    "ClientId": "**********",
-    "ClientSecret": "**********"
-  },
-  "Weibo": {
-    "ClientId": "**********",
-    "ClientSecret":"**********"
-  },
-  "Alipay": {
-    "ClientId": "**********",
-    "ClientSecret": "**********"
-  },
-  "GitHub": {
-    "ClientId": "**********",
-    "ClientSecret": "**********"
-  },
-  "Google": {
-    "ClientId": "**********",
-    "ClientSecret": "**********"
+    "QQ": {
+      "ClientId": "your_clientid",
+      "ClientSecret": "your_secret"
+    },
+    "Weixin": {
+      "ClientId": "your_clientid",
+      "ClientSecret": "your_secret"
+    },
+    "WorkWeixin": {
+      "ClientId": "your_clientid",
+      "ClientSecret": "your_secret"
+    },
+    "Weibo": {
+      "ClientId": "your_clientid",
+      "ClientSecret": "your_secret"
+    },
+    "Alipay": {
+      "ClientId": "your_clientid",
+      "ClientSecret": "your_secret"
+    },
+    "GitHub": {
+      "ClientId": "your_clientid",
+      "ClientSecret": "your_secret"
+    },
+    "Google": {
+      "ClientId": "your_clientid",
+      "ClientSecret": "your_secret"
+    }
   }
-},
 ```
 # 系统日志--必填
 ```
