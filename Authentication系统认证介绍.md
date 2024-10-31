@@ -5,20 +5,54 @@
 > 下载两因素身份验证器应用程序，例如 Microsoft Authenticator [Windows Phone](https://go.microsoft.com/fwlink/?Linkid=825071), [Android](https://go.microsoft.com/fwlink/?Linkid=825072) 和 [iOS](https://go.microsoft.com/fwlink/?Linkid=825073) 或 Google Authenticator [Android](https://play.google.com/store/apps/details?id=com.google.android.apps.authenticator2&hl=en) 和 [iOS](https://itunes.apple.com/us/app/google-authenticator/id388497605?mt=8).
 # 外部认证
 * 支持OpenIdConnect,钉钉,飞书,微信,工作微信,微博,Alipay,QQ,google,github等。
+* 集成钉钉和飞书后，审批服务自动应用。
 ```
 //appsettings.json配置如下
   "Authentication": {
     "Oidc": {
+      "ClientId": "snk.oa.mvc.hybrid",
+      "ClientSecret": "secret",
+      "Authority": "http://identityserver4"
+    },
+    "Dingtalk": {
       "ClientId": "your_clientid",
       "ClientSecret": "your_secret",
-      "Authority": "https://localhost:5001"
+      "AgentId": 1601563632,
+    },
+    "Feishu": {
+      "ClientId": "your_clientid",
+      "ClientSecret": "your_secret"
     },
     "Jwt": {
       "Issuer": "your_issuer",
       "Audience": "your_audience",
-      "SecretKey": "your_secretkey"
+      "SecretKey": "your_secret"
     },
-    "Dingtalk": {
+    "QQ": {
+      "ClientId": "your_clientid",
+      "ClientSecret": "your_secret"
+    },
+    "Weixin": {
+      "ClientId": "your_clientid",
+      "ClientSecret": "your_secret"
+    },
+    "WorkWeixin": {
+      "ClientId": "your_clientid",
+      "ClientSecret": "your_secret"
+    },
+    "Weibo": {
+      "ClientId": "your_clientid",
+      "ClientSecret": "your_secret"
+    },
+    "Alipay": {
+      "ClientId": "your_clientid",
+      "ClientSecret": "your_secret"
+    },
+    "GitHub": {
+      "ClientId": "your_clientid",
+      "ClientSecret": "your_secret"
+    },
+    "Google": {
       "ClientId": "your_clientid",
       "ClientSecret": "your_secret"
     }
