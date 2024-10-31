@@ -24,7 +24,7 @@
     }
   }
 ```
-# SSO外部系统单点登录本系统。
+# SSO认证。
 1. 本系统授权给三方系统appid，appsecret
 2. 三方系统使用appid和appsecret获取访问令牌
 ```
