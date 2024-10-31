@@ -1,3 +1,8 @@
+# 双因素认证
+* 用户登录后，在"账号设置"处开启双因素身份认证。
+* 支持手机，邮箱，身份验证器APP。
+* 身份验证器APP
+> 下载两因素身份验证器应用程序，例如 Microsoft Authenticator [Windows Phone](https://go.microsoft.com/fwlink/?Linkid=825071), [Android](https://go.microsoft.com/fwlink/?Linkid=825072) 和 [iOS](https://go.microsoft.com/fwlink/?Linkid=825073) 或 Google Authenticator [Android](https://play.google.com/store/apps/details?id=com.google.android.apps.authenticator2&hl=en) 和 [iOS](https://itunes.apple.com/us/app/google-authenticator/id388497605?mt=8).
 # 外部认证
 * 支持钉钉，飞书，微信，工作微信，微博，Alipay，QQ，google，github等。
 ```
