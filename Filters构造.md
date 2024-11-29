@@ -149,36 +149,40 @@ var filters= Filters.Builder()
 ```
 * FilterRule
 ```
-    /// <summary>
-    /// 过滤规则
-    /// </summary>
-    public class FilterRule
-    {
-        /// <summary>
-        /// field
-        /// </summary>
-        [JsonPropertyName("field")]
-        public string Field { get; set; } = null!;
-        /// <summary>
-        /// 操作符
-        /// </summary>
-        [JsonPropertyName("op")]
-        [JsonConverter(typeof(SqlOperatorJsonConverter))]
-        public SqlOperator Op { get; set; }
-        /// <summary>
-        /// 值
-        /// </summary>
-        [JsonPropertyName("data")]
-        public object? Data { get; set; }
-        /// <summary>
-        /// 子查询
-        /// </summary>
-        [JsonPropertyName("query")]
-        public SubQuery? SubQuery { get; set; }
-    }
-```
-* SubQuery
-```
+   public class FilterRule
+   {
+       /// <summary>
+       /// field
+       /// </summary>
+       [JsonPropertyName("field")]
+       public string Field { get; set; } = null!;
+       /// <summary>
+       /// 操作符
+       /// </summary>
+       [JsonPropertyName("op")]
+       [JsonConverter(typeof(SqlOperatorJsonConverter))]
+       public SqlOperator Op { get; set; }
+       /// <summary>
+       /// 值
+       /// </summary>
+       [JsonPropertyName("data")]
+       public object? Data { get; set; }        
+       /// <summary>
+       /// 子查询
+       /// </summary>
+       [JsonPropertyName("query")]
+       public SubQuery? SubQuery { get; set; }
+       /// <summary>
+       /// sql字段
+       /// </summary>
+       [JsonPropertyName("column")]
+       public SqlField? SqlField { get; set; }
+       /// <summary>
+       /// 关联表条件数据
+       /// </summary>
+       [JsonPropertyName("joindata")]
+       public JoinData? JoinData { get; set; }
+   }
    /// <summary>
     /// 子查询
     /// </summary>
@@ -196,6 +200,22 @@ var filters= Filters.Builder()
         /// 过滤
         /// </summary>
         public Filters? Filters { get; set; }       
+    }
+    /// <summary>
+    /// 关联条件数据,序列化 不要建构造函数
+    /// </summary>
+    public class JoinData
+    {
+        /// <summary>
+        /// 条件列
+        /// </summary>
+        [JsonPropertyName("field")]
+        public string Field { get; set; } = null!;
+        /// <summary>
+        /// 条件数据
+        /// </summary>
+        [JsonPropertyName("data")]
+        public object? Data { get; set; } = default!;
     }
 ```
 
@@ -235,4 +255,7 @@ var filters= Filters.Builder()
 
             ]
         },
+//关联条件：EntityName为参照字段，op为操作符，joindata描述引用表条件。sql：alias.TableCategory=@Pv,表最后会关联参照表。
+var filters={ "groupOp": "AND", "rules": [{"field": "EntityName", "op": "eq", "joindata": { "field": "TableCategory", data: c },"data":"" }] };
+
 ```
