@@ -47,4 +47,34 @@ Name: John, Age: 30  Name: Mary, Age: 25  Name: Tom, Age: 40  Name: Jane, Age: 3
 输出：<br>
 tomato<br>
 
+## 数据过滤
+
+### where
+根据数组中某一列的值进行过滤<br>
+示例：<br>
+{% assign my_array = people | where: "category", "Category1"%}<br>
+{% for person in my_array %}<br>
+Name: {{person.name}}, Age: {{person.age}} <br>
+{% endfor %}<br>
+输出：<br>
+Name: John, Age: 30<br>
+Name: Jane, Age: 35<br>
+
+### first
+获取数据中的第一行数据<br>
+示例：<br>
+{% assign my_array = people | first %}<br>
+Name: {{my_array.name}}, Age: {{my_array.age}}<br>
+输出：<br>
+Name: John, Age: 30<br>
+
+### limit
+循环中输出指定条数的数据<br>
+示例：<br>
+{% for person in people limit:2 %}<br>
+Name: {{person.name}}, Age: {{person.age}}<br>
+{% endfor %}<br>
+输出：<br>
+Name: John, Age: 30<br>
+Name: Mary, Age: 25<br>
 
