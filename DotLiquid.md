@@ -15,3 +15,36 @@ var m4 = new { category ="Category1", name = "Jane", age = 35 };<br>
 var m5 = new { category ="Category2", name = "Mike", age = 28 };<br>
 var list = new List<dynamic> { m1, m2, m3,m4,m5 };<br>
 var Model = new { people = list, author = "John1", pageCount=2 };<br>
+
+## 对象
+显示包含在对象中的内容，用双大括号括起来：{{ and }}<br>
+示例：<br>
+{{ author }}<br>
+输出：<br>
+John1<br>
+
+## 标签
+标签为模板创建逻辑和控制流。呈现模板时，花括号百分比分隔符{% and %}及其周围的文本不会产生任何可见的输出。这使您可以分配变量并创建条件或循环，而无需在页面上显示任何Liquid逻辑。<br>
+示例1：<br>
+{% if author == " John1" %}<br>
+  Hello {{ author }}!<br>
+{% endif %}<br>
+输出：<br>
+Hello John1<br>
+
+示例2：<br>
+{%for person in people %}<br>
+Name: {{person.name}}, Age: {{person.age}}<br>
+{%endfor%}<br>
+输出：<br>
+Name: John, Age: 30  Name: Mary, Age: 25  Name: Tom, Age: 40  Name: Jane, Age: 35  Name: Mike, Age: 28<br>
+
+## 变量
+创建变量，并不会显示到输出内容中，使用：assign<br>
+示例：<br>
+{% assign my_variable = "tomato" %}<br>
+{{ my_variable }}<br>
+输出：<br>
+tomato<br>
+
+
