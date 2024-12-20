@@ -25,6 +25,7 @@ public class Random : DotLiquid.Tag
 		result.Write(new Random().Next(_max).ToString());
 	}
 }
+```
 调用：
 Template.RegisterTag<T>("自定义调用名称")
 ```
