@@ -1,13 +1,14 @@
 # C#调用
-
+```
 加载html模板：  
 Template template = Template.Parse("hi {{name}}"); // Parses and compiles the template
-```
+
 渲染model内容，没有model可以直接渲染：  
 template.Render(Hash.FromAnonymousObject(new { name = "tobi" })); // => "hi tobi"
 ```
 # Liquid
 **以下使用Model：**
+```
 var m1 = new { category="Category1",name = "John", age = 30 };  
 var m2 = new { category ="Category2", name = "Mary", age = 25 };  
 var m3 = new { category ="Category3", name = "Tom", age = 40 };  
@@ -17,6 +18,7 @@ var list = new List<dynamic> { m1, m2, m3,m4,m5 };
 var Model = new { people = list, author = "John1", pageCount=2 };  
 ```
 ## 对象
+```
 显示包含在对象中的内容，用双大括号括起来：{{ and }}  
 示例：  
 {{ author }}  
@@ -24,6 +26,7 @@ var Model = new { people = list, author = "John1", pageCount=2 };
 John1  
 ```
 ## 标签
+```
 标签为模板创建逻辑和控制流。呈现模板时，花括号百分比分隔符{% and %}及其周围的文本不会产生任何可见的输出。这使您可以分配变量并创建条件或循环，而无需在页面上显示任何Liquid逻辑。  
 示例1：  
 {% if author == " John1" %}  
@@ -31,7 +34,7 @@ John1
 {% endif %}  
 输出：  
 Hello John1  
-```
+
 示例2：  
 {%for person in people %}  
 Name: {{person.name}}, Age: {{person.age}}  
@@ -40,6 +43,7 @@ Name: {{person.name}}, Age: {{person.age}}
 Name: John, Age: 30  Name: Mary, Age: 25  Name: Tom, Age: 40  Name: Jane, Age: 35  Name: Mike, Age: 28  
 ```
 ## 变量
+```
 创建变量，并不会显示到输出内容中，使用：assign  
 示例：  
 {% assign my_variable = "tomato" %}  
@@ -50,6 +54,7 @@ tomato
 ## 数据过滤
 
 ### where
+```
 根据数组中某一列的值进行过滤  
 示例：  
 {% assign my_array = people | where: "category", "Category1"%}  
@@ -61,6 +66,7 @@ Name: John, Age: 30
 Name: Jane, Age: 35  
 ```
 ### first
+```
 获取数据中的第一行数据  
 示例：  
 {% assign my_array = people | first %}  
@@ -69,6 +75,7 @@ Name: {{my_array.name}}, Age: {{my_array.age}}
 Name: John, Age: 30  
 ```
 ### limit
+```
 循环中输出指定条数的数据  
 示例：  
 {% for person in people limit:2 %}  
