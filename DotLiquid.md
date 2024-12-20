@@ -6,6 +6,34 @@ Template template = Template.Parse("hi {{name}}"); // Parses and compiles the te
 渲染model内容，没有model可以直接渲染：  
 template.Render(Hash.FromAnonymousObject(new { name = "tobi" })); // => "hi tobi"
 ```
+## 自定义标签
+继承：DotLiquid.Tag，编写自定义标签
+```
+示例：
+public class Random : DotLiquid.Tag
+{
+	private int _max;
+
+	public override void Initialize(string tagName, string markup, List<string> tokens)
+	{
+		base.Initialize(tagName, markup, tokens);
+		_max = Convert.ToInt32(markup);
+	}
+		
+	public override void Render(Context context, TextWriter result)
+	{
+		result.Write(new Random().Next(_max).ToString());
+	}
+}
+调用：
+Template.RegisterTag<T>("自定义调用名称")
+```
+示例
+Template.RegisterTag<Random>("random");
+Template template = Template.Parse(" {% random 5 %}");
+template.Render(); // => "3"
+```
+
 # Liquid
 **以下使用Model：**
 ```
