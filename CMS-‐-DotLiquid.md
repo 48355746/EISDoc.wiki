@@ -115,4 +115,13 @@ Name: John, Age: 30
 Name: Mary, Age: 25  
 ```
 
-
+# CMS  
+## head公共内容
+每个页面head中的title、keywords、description标签，需要根据当前页面的实际内容进行填写，页面配置的时候就，要将这三个参数作为变量放到模板中传到前端。
+<head>
+  ...
+  <title>{{Title}}</title>
+  <meta name="keywords" content="{{KeyWords}}" />
+  <meta name="description" content="{{Desc}}" />
+  ...
+</head>
