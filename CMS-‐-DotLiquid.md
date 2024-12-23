@@ -116,8 +116,9 @@ Name: Mary, Age: 25
 ```
 
 # CMS  
-## head公共内容
-每个页面head中的title、keywords、description标签，需要根据当前页面的实际内容进行填写，页面配置的时候就，要将这三个参数作为变量放到模板中传到前端。
+## head公共内容  
+每个页面head中的title、keywords、description标签，需要根据当前页面的实际内容进行填写，页面配置的时候就，要将这三个参数作为变量放到模型中传到前端。  
+```
 <head>
   ...
   <title>{{Title}}</title>
@@ -125,3 +126,13 @@ Name: Mary, Age: 25
   <meta name="description" content="{{Desc}}" />
   ...
 </head>
+```
+
+## body引用header、footer模板  
+为了方便进行模板修改，页面body中的header和footer单独作为模板，加入每个页面中。  
+```
+引用方法：
+{% partial header %}<!--header为模板名称-->
+{% partial footer %}<!--footer为模板名称-->
+```
+
