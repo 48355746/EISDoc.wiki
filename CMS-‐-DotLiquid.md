@@ -133,7 +133,6 @@ Name: Mary, Age: 25
 ```
 引用方法：
 <body>
-...
 {% partial header %}<!--header为模板名称-->
 ...
 ...
@@ -142,3 +141,28 @@ Name: Mary, Age: 25
 ```
 
 ## 首页
+首页中新闻资讯和技术服务使用Liquid配置的方式实现。后端传入文章列表，使用Liquid筛选数据配置。  
+新闻资讯：  
+<div class="indxNews-wraper ">
+      <div class="inxnews-list">
+        <ul class="clearfix swiper-wrapper">
+            {% assign News = Articles | where: "Channel", "0103" %} <!--后端传入的模型中Articles为文章列表，根据栏目分类代码0103进行数据筛选-->
+            {%for item in News limit:10 %} <!--选取其中前10条数据，遍历-->
+                <li class="swiper-slide wow">
+                    <a href="{{item.PublishUrl}}" title="{{item.Title}}"> <!--链接、标题-->
+                    <p class="tiothumb">
+                        <img src="{{item.RecommendImage}}" alt="{{item.Title}}" /> <!--缩略图、标题-->
+                    </p>
+                    <div class="tioinfor">
+                        <p class="text">{{item.Title}}</p> <!--标题-->
+                        <span class="date">{{item.PublishDate}}</span> <!--发布时间-->
+                    </div>
+                    </a>
+                </li>
+            {%endfor%} <!--遍历结束-->
+           
+        </ul>
+      </div>
+      <a href="javascript:;" class="index-btn index-prev"></a>
+      <a href="javascript:;" class="index-btn index-next"></a>
+    </div>
