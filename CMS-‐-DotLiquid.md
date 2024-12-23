@@ -128,7 +128,7 @@ Name: Mary, Age: 25
 </head>
 ```
 
-## body引用header、footer模板  
+## body引用公共header、footer模板  
 为了方便进行模板修改，页面body中的header和footer单独作为模板，加入每个页面中。  
 ```
 引用方法：
