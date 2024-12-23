@@ -132,7 +132,13 @@ Name: Mary, Age: 25
 为了方便进行模板修改，页面body中的header和footer单独作为模板，加入每个页面中。  
 ```
 引用方法：
+<body>
+...
 {% partial header %}<!--header为模板名称-->
+...
+...
 {% partial footer %}<!--footer为模板名称-->
+</body>
 ```
 
+## 首页
