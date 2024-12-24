@@ -142,8 +142,9 @@ Name: Mary, Age: 25
 
 ## 首页
 首页中新闻资讯和技术服务使用Liquid配置的方式实现。后端传入文章列表，使用Liquid筛选数据配置。  
+
+### 新闻资讯：  
 ```
-新闻资讯：  
 <div class="indxNews-wraper ">
       <div class="inxnews-list">
         <ul class="clearfix swiper-wrapper">
@@ -166,5 +167,33 @@ Name: Mary, Age: 25
       </div>
       <a href="javascript:;" class="index-btn index-prev"></a>
       <a href="javascript:;" class="index-btn index-next"></a>
+    </div>
+```
+### 技术服务
+```
+<div class="indxProduct commonweb padtb">
+    <div class="index-text center wow fadeInDown">
+      <h2 class="cn font42 fontbold">技术服务</h2>
+      <h3 class="en font24 ">TECHNICAL AERVICE</h3>
+    </div>
+    <div class="inxprod-list padtb">
+      <ul class="clearfix">
+        {% assign Tach = Articles | where: "Channel", "0106" %} <!--后端传入的模型中Articles为文章列表，根据栏目分类代码0106进行数据筛选-->
+        {%for item in Tach %}
+            <li class="col-sm-6 col-md-3 wow fadeInLeft">
+                <a href="{{item.PublishUrl}}"> <!--链接-->
+                    <p class="imgbox">
+                    <img src="{{item.RecommendBackImage}}" alt="{{item.Title}}" /> <!--背景图、文章标题-->
+                    </p>
+                    <div class="inxpro-img">
+                    <img src="{{item.RecommendImage}}" alt="{{item.Title}}" /> <!--推荐图、文章标题-->
+                    </div>
+                    <div class="inxpro-text">
+                    <h3 class="font18">{{item.Title}}</h3> <!--文章标题-->
+                    </div>
+                </a>
+            </li>
+        {%endfor%}
+      </ul>
     </div>
 ```
