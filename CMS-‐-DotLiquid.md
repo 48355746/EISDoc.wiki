@@ -142,6 +142,7 @@ Name: Mary, Age: 25
 
 ## 首页
 首页中新闻资讯和技术服务使用Liquid配置的方式实现。后端传入文章列表，使用Liquid筛选数据配置。  
+```
 新闻资讯：  
 <div class="indxNews-wraper ">
       <div class="inxnews-list">
@@ -166,3 +167,4 @@ Name: Mary, Age: 25
       <a href="javascript:;" class="index-btn index-prev"></a>
       <a href="javascript:;" class="index-btn index-next"></a>
     </div>
+```
