@@ -126,15 +126,44 @@ Pager 分页--model
 
 ***
 Article 文章模型
-FileName:文件名--string.例：1.html，用于跳转。
-Title：标题--string
-RecommendImage：推荐图--string
-PublishDate:发布日期--string
-* 样例
+1. FileName:文件名--string.例：1.html，用于跳转。
+1. Title：标题--string
+1. RecommendImage：推荐图--string
+1. PublishDate:发布日期--string
+* 样例,展示文章内容
 ```
+ <div class="newscenter-detail commonweb padtb">
+    <div class="news-detail-title">
+      <h2 class="font24">{{Title}}</h2>
+      <span class="date font22">{{PublishDate}}</span>
+    </div>
+    <div class="news-datail-content padtb">
+        {{Content}}
+    </div>
+  </div>
+```
+## 部分模板
+* 用于设计页面公共部分，比如header和footer
+* 无模型，主要用于其他模板的引用
+* 模板内容
+```
+      <div class="footer">
+        <p>
+          <img src="">
+        </p>
+        <p class="telnum">Copyright &copy;  版权所有</p>
+        <p>
+          <a href="" target="_blank" rel="nofollow">备案号码</a>
+          | <a class="wjba" href="" rel="noreferrer" target="_blank">公网安备号</a>
+        </p>
+      </div>
+```
+* 使用样例：header和footer为模板名称
+```
+ {% partial header %}
+ {% partial footer %}
 
 ```
-
 
 
 
