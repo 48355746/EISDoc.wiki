@@ -8,10 +8,10 @@
 ## 封皮模板（首页面模板）
 * 一般指网站首页，或栏目首页，包含多栏目列表内容。
 * 模型
-1.Title：标题--string
-1.KeyWords: 关键字--string
-1.Desc: 描述--string
-1.Articles: 栏目文章列表--IEnumerable<model>
+1. Title：标题--string
+1. KeyWords: 关键字--string
+1. Desc: 描述--string
+1. Articles: 栏目文章列表--IEnumerable<model>
 
 ***
 Articles:文章 model
@@ -25,5 +25,24 @@ Articles:文章 model
 1. websitePath: 首页链接--string
 1. channelName: 栏目名称--string
 1. Channel: 栏目编码--string
+* 样例，根据栏目编码过滤文章，展示栏目前10条文章列表
+```
+        <ul class="clearfix swiper-wrapper">
+            {% assign News = Articles | where: "Channel", "0103" %}
+            {%for item in News limit:10 %}
+                <li class="swiper-slide wow">
+                    <a href="{{item.PublishUrl}}" title="{{item.Title}}">
+                    <p class="tiothumb">
+                        <img src="{{item.RecommendImage}}" alt="{{item.Title}}" />
+                    </p>
+                    <div class="tioinfor">
+                        <p class="text">{{item.Title}}</p>
+                        <span class="date">{{item.PublishDate}}</span>
+                    </div>
+                    </a>
+                </li>
+            {%endfor%}           
+        </ul>
+```
 
 
