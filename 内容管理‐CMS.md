@@ -108,4 +108,33 @@ Pager 分页--model
 
 ```
 ## 内容详情模板
-* 一般指具体页面，比如新闻详情页。此模板不针对具体页面，是根据发布的文章生成。
+* 一般指具体页面，比如新闻详情页。根据发布的文章生成。
+* 还可以作为栏目封皮页，内容非来自文章，一般都是写死的不易修改的内容，比如联系我们页面。此页面模型仅包含（Title,KeyWords,Desc）
+* 模型
+1. Title：标题--string
+1. KeyWords: 关键字--string
+1. Desc: 描述--string
+1. RecommendImage：推荐图--string
+1. RecommendBackImage:推荐图背景图--string
+1. Author:作者--string
+1. PublishDate:发布日期--string
+1. Content:文章内容--string html
+1. ChannelUrl：本栏目地址--string 用于回列表页
+1. websitePath：网站首页地址--string 回首页
+1. Channel:栏目编码--string
+1. Articles：文章列表--IEnumerable Article 用于展示最近文章列表
+
+***
+Article 文章模型
+FileName:文件名--string.例：1.html，用于跳转。
+Title：标题--string
+RecommendImage：推荐图--string
+PublishDate:发布日期--string
+* 样例
+```
+
+```
+
+
+
+
