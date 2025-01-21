@@ -11,10 +11,10 @@
 1. Title：标题--string
 1. KeyWords: 关键字--string
 1. Desc: 描述--string
-1. Articles: 栏目文章列表--IEnumerable<model>
+1. Articles: 栏目文章列表--IEnumerable: Article
 
 ***
-Articles:文章 model
+Article:文章 model
 1. Id： 键--string
 1. Title：标题--string
 1. ArtDesc:文章描述--string
@@ -44,5 +44,66 @@ Articles:文章 model
             {%endfor%}           
         </ul>
 ```
+## 列表模板
+* 一般指单个栏目的文章列表，会包含分页。
+* 模型
+1. Title：标题--string
+1. KeyWords: 关键字--string
+1. Desc: 描述--string
+1. Articles：文章列表--IEnumerable Article
+1. CurrIndex:当前页索引--int
+1. Pagers：分页模型--IEnumerable
 
+***
+Article 文章--model
+1. Id： 键--string
+1. Title：标题--string
+1. ArtDesc:文章描述--string
+1. Author：作者--string
+1. PublishDate:发布日期--string
+1. RecommendImage:推荐图--string
+1. PublishUrl: 详情页链接--string
+1. websitePath: 首页链接--string
 
+***
+Pager 分页--model
+1. PageIndex：分页索引--int
+1. PageUrl：页面链接--string
+
+* 样例：展示栏目文章列表加分页。
+```
+  <div class="newscenter-list commonweb">
+    <ul class="clearfix">
+    {%for item in Articles %}
+        <li class="col-sm-4">
+        <a href="{{item.PublishUrl}}" title="{{item.Title}}">
+          <p class="news-img">
+            <img src="{{item.RecommendImage}}" alt="{{item.Title}}" />
+          </p>
+          <div class="news-text">
+            <h3 class="name">{{item.Title}}</h3>
+            <p class="desc">
+              {{item.ArtDesc}}
+            </p>
+            <span class="date">{{item.PublishDate}}</span>
+          </div>
+        </a>
+      </li>
+    {%endfor%}    
+    </ul>
+  </div>
+  <div class="commonweb padtbb">
+    <div class="pages">
+      <ul>
+    {%for pager in Pagers %}
+        {% if pager.PageIndex == CurrIndex %}
+            <li class='thisclass'><span>{{pager.PageIndex}}</span></li>
+        {%else%}
+            <li><a href="{{pager.PageUrl}}">{{pager.PageIndex}}</a></li>
+        {%endif%}
+    {%endfor%}
+      </ul>
+    </div>
+  </div> 
+
+```
