@@ -15,4 +15,14 @@
 
 ***
 Articles 
+> Id 键
+> Title标题
+> ArtDesc文章描述
+> PublishDate发布日期
+> RecommendImage推荐图
+> RecommendBackImage 推荐图背景图
+> PublishUrl 详情页链接
+> websitePath 首页链接
+> channelName 栏目名称
+> Channel 栏目编码
 
