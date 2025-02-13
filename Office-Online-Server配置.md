@@ -28,3 +28,26 @@ Add-WindowsFeature Web-Server,Web-Mgmt-Tools,Web-Mgmt-Console,Web-WebServer,Web-
 https://learn.microsoft.com/zh-cn/officeonlineserver/deploy-office-online-server
 ## 第 3 步：安装 Office Online Server 语言包
 https://learn.microsoft.com/zh-cn/officeonlineserver/deploy-office-online-server
+# 部署 Office Online Server 场
+## 部署使用 HTTP 的单服务器 Office Online Server 场
+```
+New-OfficeWebAppsFarm -InternalURL "http://servername" -AllowHttp -EditingEnabled
+```
+## 部署使用 HTTPS 的单服务器 Office Online Server 场
+```
+New-OfficeWebAppsFarm -InternalUrl "https://server.contoso.com" -ExternalUrl "https://wacweb01.contoso.com" -CertificateName "OfficeWebApps Certificate" -EditingEnabled
+```  
+-CertificateName  "OfficeWebApps Certificate"
+证书友好名称，打开IIS ，证书，导入个人证书。
+# New-OfficeWebAppsFarm 参数详解
+https://learn.microsoft.com/zh-cn/powershell/module/officewebapps/New-OfficeWebAppsFarm?view=officewebapps-ps  
+本示例在本地服务器上创建一个Office Online Server场，该服务器场已在浏览器中为 Office 启用编辑。 在本示例中，内部用户和外部用户仅使用一个 URL。 “证书名称”值是显示在计算机证书存储中的证书的友好名称。
+```
+New-OfficeWebAppsFarm -ExternalUrl "https://office.contoso.com" -CertificateName "Office Server Cert" -EditingEnabled:$true
+```
+# Set-OfficeWebAppsFarm 参数详解
+https://learn.microsoft.com/zh-cn/powershell/module/officewebapps/set-officewebappsfarm?view=officewebapps-ps  
+本示例在浏览器中启用 Office 的编辑功能。  
+```
+Set-OfficeWebAppsFarm -EditingEnabled:$true
+```
