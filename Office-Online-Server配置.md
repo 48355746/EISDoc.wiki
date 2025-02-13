@@ -51,3 +51,21 @@ https://learn.microsoft.com/zh-cn/powershell/module/officewebapps/set-officeweba
 ```
 Set-OfficeWebAppsFarm -EditingEnabled:$true
 ```
+
+***
+# 常见参数及问题
+1. 修改相关配置参数使用 set-officewebappsfarm  
+-CacheSizeInGB： 最大缓存文件大小 单位GB 默认为15GB
+```
+set-officewebappsfarm CacheSizeInGB 30
+```
+2. 修改支持office文件大小 默认10M  
+修改配置，设置允许可预览的文件大小（50M），在Office Online Server 的服务器的两个文件  
+C:\Program Files\Microsoft Office Web Apps\OpenFromUrlWeb\Settings_Service.ini  
+C:\Program Files\Microsoft Office Web Apps\OpenFromUrlHost\Settings_Service.ini  
+在末尾添加这一行  
+OpenFromUrlMaxFileSizeInKBytes=(System.Int32)512000  
+1. 字体  
+Office Online Server 的服务器默认显示”C://windows/font”下所有启用的字体。  
+要预览特殊字体，需要在 Office Online Server服务器安装字体，复制到”C://windows/font”下。  
+
