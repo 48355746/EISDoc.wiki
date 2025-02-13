@@ -4,6 +4,8 @@
 > *  Windows Server 2016 需要 Office Online Server 2017 年 4 月或更高版本。
 > * Windows Server 2019 需要 Office Online Server 2021 年 7 月补丁或更高版本。
 > * Windows Server 2022 需要 Office Online Server 2021 年 11 月补丁或更高版本。
+> 要打开window更新服务，检查是否有更新。  
+服务器管理器-->本地服务器-->Windows更新-->启动
 # 第 1 步：安装 Office Online Server 必备软件
 ## 安装 Office Online Server
 1. 以管理员身份打开 Microsoft PowerShell 提示符，然后运行此命令示例来安装必需的角色和服务。   
