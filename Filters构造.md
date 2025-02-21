@@ -1,4 +1,74 @@
+# Filters查询过滤结构
+```
+{
+    "groupOp": "AND",
+    "rules": [
+        {
+            "field": "CurrDate",
+            "op": "ge",
+            "data": 1735660800
+        },
+        {
+            "field": "CurrDate",
+            "op": "le",
+            "data": 1738339199
+        },
+        {
+            "field": "EmpUid",
+            "op": "in",
+            "data": [
+                "989776413466824708",
+                "989776413466824710",
+                "989776413471019009",
+                "989776413471019011",
+                "989776413471019013",
+                "989776413475213313",
+                "989776413475213315"
+            ],
+            "joinField": "DeptUid"
+        }
+    ],
+    "groups": []
+}
+```
+# 查询规则FilterRule
+* 常规rule :field 字段名称，op 操作符，data：字段值。sql解析条件:where CurrDate >= 1735660800
+```
+        {
+            "field": "CurrDate",
+            "op": "ge",
+            "data": 1735660800
+        }
+
+```
+* 关联rule。field：为关联参照字段，joinField：参照表字段。sql解析条件：left join Employee b on b.EmpUid=a.Fid and b.DeptUid in([....]) 
+```
+        {
+            "field": "EmpUid",
+            "op": "in",
+            "data": [
+                "989776413466824708",
+                "989776413466824710",
+                "989776413471019009",
+                "989776413471019011",
+                "989776413471019013",
+                "989776413475213313",
+                "989776413475213315"
+            ],
+            "joinField": "DeptUid"
+        }
+```
+* 数据库字段规则DbFileRule,sql解析条件:where EmpUid=DeptUid
+```
+        {
+            "field": "EmpUid",
+            "op": "eq",            
+            "dbField": "DeptUid"
+        }
+```
+
 # 前端JavaScript构造
+
 
 ```
 $.groups=function(gop) {
@@ -149,73 +219,39 @@ var filters= Filters.Builder()
 ```
 * FilterRule
 ```
-   public class FilterRule
-   {
-       /// <summary>
-       /// field
-       /// </summary>
-       [JsonPropertyName("field")]
-       public string Field { get; set; } = null!;
-       /// <summary>
-       /// 操作符
-       /// </summary>
-       [JsonPropertyName("op")]
-       [JsonConverter(typeof(SqlOperatorJsonConverter))]
-       public SqlOperator Op { get; set; }
-       /// <summary>
-       /// 值
-       /// </summary>
-       [JsonPropertyName("data")]
-       public object? Data { get; set; }        
-       /// <summary>
-       /// 子查询
-       /// </summary>
-       [JsonPropertyName("query")]
-       public SubQuery? SubQuery { get; set; }
-       /// <summary>
-       /// sql字段
-       /// </summary>
-       [JsonPropertyName("column")]
-       public SqlField? SqlField { get; set; }
-       /// <summary>
-       /// 关联表条件数据
-       /// </summary>
-       [JsonPropertyName("joindata")]
-       public JoinData? JoinData { get; set; }
-   }
-   /// <summary>
-    /// 子查询
-    /// </summary>
-    public class SubQuery
+    public class FilterRule
     {
         /// <summary>
-        /// 表名
-        /// </summary>
-        public string Tn { get; set; } = null!;
-        /// <summary>
-        /// 列名
-        /// </summary>
-        public string Cn { get; set; } = null!;
-        /// <summary>
-        /// 过滤
-        /// </summary>
-        public Filters? Filters { get; set; }       
-    }
-    /// <summary>
-    /// 关联条件数据,序列化 不要建构造函数
-    /// </summary>
-    public class JoinData
-    {
-        /// <summary>
-        /// 条件列
+        /// field
         /// </summary>
         [JsonPropertyName("field")]
         public string Field { get; set; } = null!;
         /// <summary>
-        /// 条件数据
+        /// 操作符
+        /// </summary>
+        [JsonPropertyName("op")]
+        [JsonConverter(typeof(SqlOperatorJsonConverter))]
+        public SqlOperator Op { get; set; }
+        /// <summary>
+        /// 值
         /// </summary>
         [JsonPropertyName("data")]
-        public object? Data { get; set; } = default!;
+        public object? Data { get; set; }        
+        /// <summary>
+        /// 子查询
+        /// </summary>
+        [JsonPropertyName("query")]
+        public SubQuery? SubQuery { get; set; }
+        /// <summary>
+        /// 数据库表字段
+        /// </summary>
+        [JsonPropertyName("dbfield")]
+        public string? DbField { get; set; }
+        /// <summary>
+        /// 关联表字段
+        /// </summary>
+        [JsonPropertyName("joinfield")]
+        public string? JoinField { get; set; }
     }
 ```
 
