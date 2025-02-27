@@ -32,13 +32,17 @@
 }
 ```
 # 查询规则FilterRule
-* 常规rule :field 字段名称，op 操作符，data：字段值。sql解析条件:where CurrDate >= 1735660800
+* 常规rule :field 字段名称，op 操作符，data：字段值。sql解析条件:where CurrDate >= 1735660800  
+**field 如果带MC或下划线，则会生成关联规则。**  
+**如果字段EmpUid为参照Employee表，EmpName为refName。则field设置成EmpUidMC，会将Employee.EmpName做条件字段。  **
+**如果参照关联字段设置了EmpCode,当field设置为EmpUid_EmpCode时，会将Employee.EmpCode做条件字段。**
 ```
         {
             "field": "CurrDate",
             "op": "ge",
             "data": 1735660800
-        }
+        } 
+
 
 ```
 * 关联rule。field：为关联参照字段，joinField：参照表字段。sql解析条件：left join Employee b on b.EmpUid=a.Fid and b.DeptUid in([....]) 
