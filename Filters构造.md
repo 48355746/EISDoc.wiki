@@ -37,31 +37,35 @@
 **如果字段EmpUid为参照Employee表，EmpName为refName。则field设置成EmpUidMC，会将Employee.EmpName做条件字段。**   
 **如果参照关联字段设置了EmpCode,当field设置为EmpUid_EmpCode时，会将Employee.EmpCode做条件字段。**  
 ```
+//1、普通字段 
         {
             "field": "CurrDate",
             "op": "ge",
             "data": 1735660800
         } 
-
-
-```
-* 关联rule。field：为关联参照字段，joinField：参照表字段。sql解析条件：left join Employee b on b.EmpUid=a.Fid and b.DeptUid in([....]) 
-```
+ sql:CurrData>=1735660800  
+ //2、参照字段EmpUid,参照表Employee，参照字段EmpName。
         {
             "field": "EmpUid",
-            "op": "in",
-            "data": [
-                "989776413466824708",
-                "989776413466824710",
-                "989776413471019009",
-                "989776413471019011",
-                "989776413471019013",
-                "989776413475213313",
-                "989776413475213315"
-            ],
-            "joinField": "DeptUid"
-        }
+            "op": "eq",
+            "data": '111'
+        } 
+sql:EmpUid='111';
+        {
+            "field": "EmpUidMC",
+            "op": "eq",
+            "data": '张三'
+        } 
+sql: left join Employee b on b.Fid=a.EmpUid where b.EmpName='张三'  
+//3、参照字段关联列,field命名：参照字段名_关联列名。例如：EmpUid是参照字段，参照表Employee，EmpCode为参照表Emploee的字段。
+        {
+            "field": "EmpUid_EmpCode",
+            "op": "eq",
+            "data": '111'
+        } 
+sql:left join Employee b on b.Fid=a.EmpUid where b.EmpCode='111'  
 ```
+
 * 数据库字段规则DbFileRule,sql解析条件:where EmpUid=DeptUid
 ```
         {
