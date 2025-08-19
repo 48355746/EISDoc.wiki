@@ -79,3 +79,7 @@ $.post(rootPath+'/external/api/open/sso',{"Mobile":"your_mobile"},function(resul
     }
 })
 ```
+# 企业微信SSO
+* 配置企业可信IP
+如何获得企业IP？(https://developer.work.weixin.qq.com/document/path/90487)
+用postman测试里面的api，错误会显示配置IP
