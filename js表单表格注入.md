@@ -62,6 +62,102 @@ $frm.onFormBeforeSubmitEvent(function (obj, billdata) {
     
 });
 ```
+## 验证
+```
+    /**
+     * 拼音校验
+     * @returns
+     */
+    $.fn.addPinYinRule = function () {}
+/**
+ * 校验两个值相等
+ * @param {any} target 目标控件id，带#
+ * @param {any} message 提示消息
+ * @returns
+ */
+$.fn.addEqualToRule = function (targetId, message) {})
+    /**
+     * 大于日期校验
+     * @param {any} obj 日期控件或日期值
+     * @param {any} message 错误提示消息
+     * @returns
+     */
+    $.fn.addGtDateRule = function (obj, message) {}
+    /**
+     * 大于等于日期校验
+     * @param {any} obj 日期控件或日期值
+     * @param {any} message 错误消息
+     * @returns
+     */
+    $.fn.addGeDateRule = function (obj, message) {})
+    /**
+     * 小于日期校验
+     * @param {any} obj 日期控件或日期值
+     * @param {any} message 错误提示消息
+     * @returns
+     */
+    $.fn.addLtDateRule = function (obj, message) {})
+    /**
+     * 小于等于日期校验
+     * @param {any} obj 日期控件或日期值
+     * @param {any} message 错误消息
+     * @returns
+     */
+    $.fn.addLeDateRule = function (obj, message) {})
+    /**
+     * 添加必填校验规则
+     * @param {any} message
+     */
+    $.fn.addRequiredRule = function (message) {})
+    /**
+     * 添加附件非空规则
+     * @param {any} uid 附件UID
+     * @param {any} message 错误消息
+     * @returns
+     */
+    $.fn.addFileRequiredRule = function (uid, message) {})
+    /**
+     * 添加大于校验规则
+     * @param {any} obj 数值(1)，或控件(#Id)
+     * @param {any} message
+     * @returns
+     */
+    $.fn.addGtRule = function (obj, message) {})
+    /**
+     * 添加大于等于校验规则
+     * @param {any} obj 数值(1)，或控件(#Id)
+     * @param {any} message
+     * @returns
+     */
+    $.fn.addGeRule = function (obj, message) {})
+    /**
+     * 添加小于校验规则
+     * @param {any} obj 数值(1)，或控件(#Id)
+     * @param {any} message
+     * @returns
+     */
+    $.fn.addLtRule = function (obj, message) {})
+    /**
+     * 添加小于等于校验规则
+     * @param {any} obj 数值(1)，或控件(#Id)
+     * @param {any} message
+     * @returns
+     */
+    $.fn.addLeRule = function (obj, message) {})
+    /**
+     * 添加等于校验规则
+     * @param {any} targetId obj 数值(1)，或控件(#Id)
+     * @param {any} message
+     * @returns
+     */
+    $.fn.addEqRule = function (targetId, message) {})
+    /**
+     * 移除校验规则
+     * @param {any} ruleName 规则名称，可空。
+     * @returns
+     */
+    $.fn.removeValidationRule = function (ruleName) {})
+```
 -view.js 只读表单获取表单数据。
 ```
 var formJsonData = JSON.parse($frm.find("#formJsonData").val());
