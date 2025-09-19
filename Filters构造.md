@@ -149,13 +149,19 @@ JSON.stringify(filters);
   ]
 }
 ```
-##自查选
+# 子查询
 ```
     let subfilters1=$.groups('AND').rule('ProjBillCode', 'nn','').getFilters();
     let subfilters2=$.groups('AND').rule('ProjBillCode2', 'nn','').getFilters();
     let filters={ "groupOp": "AND", "rules": [{ "field": "ProjBillCode", "op": "eq", "data": projcode }, { "field": "ProjBillCode", "op": "ni", "query": {"tn":'SnkLbsConfirmPayment',"cn":'ProjBillCode',"filters":subfilters1}}
     , { "field": "ProjBillCode", "op": "ni", "query": {"tn":'SnkLbsConfirmPayment',"cn":'ProjBillCode2',"filters":subfilters2}}
     ] }; 
+```
+# 字段
+```
+//sql   where field1=field2
+
+{ "groupOp": "AND", "rules": [{ "field": "field1", "op": "eq", "dbfield": "field2"}]}
 ```
 # C#构造一个Filters 
 ```
