@@ -1,17 +1,15 @@
 # 场景
 针对标准表单和表格控件进行js干预时，将使用到js注入。
 例如：js控制表单中字段只读，隐藏，计算。表格中列的隐藏，显示等。
-# 命名
-表名小写.js （新增，编辑注入）。
-表名小写-view.js （只读注入）。
-```
-crmsubproductgift.js
-fdbizcontract-view.js
-```
-# js文件放置路径
-表单注入js放置文件夹路径：\wwwroot\Scripts\PluginForm
+# 开发
+系统工具--JavaScript插件。
+新增需要注入的表单，4个选项出现。
+* form.js --表单编辑状态 注入
+* form-view.js --表单查看状态 注入
+* grid.js  --表格编辑状态注入
+* grid-view.js --表格查看状态注入
 
-表格注入js访问文件夹路径: \wwwroot\Scripts\PluginGrid
+
 # 使用
 ## 表单
 全局变量：$frm ,表单jquery对象
@@ -19,10 +17,30 @@ fdbizcontract-view.js
 ```
 //根据ID获取表单控件。
 var $isApplyGift = $frm.find('#IsApplyGift');
-//控件内容change事件
-$isApplyGift.on("change", function () {
-    //todo
+//控件内容change事件,用于checkbox，select，radio
+$isApplyGift.onChange(function (obj,value) {
+    let ischecked=$(obj).is(':checked');
 });
+//控件input和change事件，用于input等输入框
+$input.onInputChange(function(obj,value){
+   alert(value);
+})
+    /**设置disabled属性 */
+    $.fn.disabled = function () {
+        $(this).attr("disabled", true);
+    };
+    /**取消disabled属性 */
+    $.fn.undisabled = function () {
+        $(this).attr("disabled", false);
+    };
+    /**设置readonly属性 */
+    $.fn.readonly = function () {
+        $(this).attr("readonly", true);
+    };
+    /**取消readonly属性 */
+    $.fn.unreadonly = function () {
+        $(this).attr("readonly", false);
+    };
 //表单提交前校验事件，false不通过，true 通过。
 $frm.onFormBeforeValideEvent(function (obj, data) {
     var isApplyGift = $isApplyGift.prop("checked");
@@ -37,6 +55,10 @@ $frm.onFormBeforeValideEvent(function (obj, data) {
 })
 //表单加载完事件，设置默认值，设置控件显示隐藏等。
 $frm.onFormLoadedEvent(function (obj, fs) {
+    
+});
+//流程表单提交之前触发的回调函数
+$frm.onFormBeforeSubmitEvent(function (obj, billdata) {
     
 });
 ```
