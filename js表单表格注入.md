@@ -41,6 +41,32 @@ $input.onInputChange(function(obj,value){
     $.fn.unreadonly = function () {
         $(this).attr("readonly", false);
     };
+ /**隐藏单元格 */
+ $.fn.hideCell = function () {}
+/**显示单元格 */
+$.fn.showCell = function () {}
+    /**金额中文大写 */
+    $.fn.chineseDigit = function () {}
+/**隐藏子表 */
+$.fn.hideGrid = function () {}
+/**显示子表 */
+$.fn.showGrid = function () {}
+ /**
+  * 自动完成控件，提前输入。
+  * @param {any} tn 表
+  * @param {any} cn 列
+  * @param {any} filters 过滤条件
+  */
+ $.fn.typeahead = function (tn, cn, filters) {}
+
+    /**
+     * 表单控件添加提示信息
+     * @param {any} msg
+     * @returns
+     */
+    $.fn.addTooltip = function (msg) {}
+
+
 //表单提交前校验事件，false不通过，true 通过。
 $frm.onFormBeforeValideEvent(function (obj, data) {
     var isApplyGift = $isApplyGift.prop("checked");
@@ -157,6 +183,86 @@ $.fn.addEqualToRule = function (targetId, message) {})
      * @returns
      */
     $.fn.removeValidationRule = function (ruleName) {})
+
+    /**
+    * 表单控件显示错误消息
+    * @param {any} msg
+    */
+    $.fn.showErrorMsg = function (msg) {}
+    /**
+     * 移除错误消息
+     * @returns
+     */
+    $.fn.removeErrorMsg = function () {}
+
+```
+## 访问数据
+```
+    /**
+     * 获取首条数据
+     * @param {any} options
+     * {
+        "table": "FapTestDemo",
+        "columns": "*",
+        "top":1,
+        "exceptColumns": [],
+        "orderby": "Id desc",
+        "filters": {
+            "groupOp": "AND",
+            "rules": [
+                { "field": "TextArea", "op": "nu", "data": "" },
+                { "field": "IsTrue", "op": "eq", "data":false }
+            ]
+        }
+    }
+     * @returns object firstData
+     */
+    $.getData = function (options) {}
+    /**
+     * 查询数据
+     * @param {any} options 查询参数
+     * {
+        "table": "FapTestDemo",
+        "columns": "*",
+        "exceptColumns": [],
+        "orderby": "Id desc",
+        "filters": {
+            "groupOp": "AND",
+            "rules": [
+                { "field": "TextArea", "op": "nu", "data": "" },
+                { "field": "IsTrue", "op": "eq", "data":false }
+            ]
+        }
+    }
+     * @param {any} callback 参数：数据列表
+     function(datalist){}
+     * @param {bool} async 是否异步，默认true
+     */
+    $.queryData = function (options, callback, async) {};
+    /**
+     * 通用检查是否存在api
+     * @param {any} tn table name
+     * @param {any} filters 
+     * @returns
+     */
+    $.existData = function (tn, filters) {}
+    /**
+     * 求个数
+     * @param {any} tn 表
+     * @param {any} col 个数列
+     * @param {any} filters 过滤条件
+     * @returns
+     */
+    $.dataCount = function (tn, col, filters) {}
+    /**
+     * 求和
+     * @param {any} tn 表
+     * @param {any} col 求和列
+     * @param {any} filters 过滤条件
+     * @returns
+     */
+    $.dataSum = function (tn, col, filters) {}
+
 ```
 -view.js 只读表单获取表单数据。
 ```
@@ -167,6 +273,43 @@ var frmName = $frm[0].id;
 ## 表格
 全局变量：$grid，jquery表格对象
 ```
+/**
+ * 返回Editable模式下的单元格输入框
+ * @param {any} rowid
+ * @param {any} colName
+ * @param {bool} isref 是否参照
+ * @returns
+ */
+$grid.cellCtrl: function (rowid, colName, isref) {}
+    /**
+     * 获取jqgrid单元格值
+     * @param {any} rowid
+     * @param {any} colName
+     * @param {any} isRef 否为参照,true是，false不是
+     * @returns
+     */
+    $grid.getCellValue: function (rowid, colName, isRef) {}
+    /**
+     * jqgrid单元格赋值
+     * @param {any} rowid
+     * @param {any} colName
+     * @param {any} colValue 参照值：{refId:"",refName:""}，其他值为基本值
+     */
+    $grid.setCellValue: function (rowid, colName, colValue) {}
+    /**
+     * 设置行单元格值
+     * @param {any} rowid
+     * @param {any} rowData {key:value,...}
+     */
+    $grid.setRowCellValue: function (rowid, rowData) {}
+    /**
+     * 设置列编辑属性，用于自定义校验
+     * @param {any} columnName
+     * @param {any} editRule
+     */
+    setEditRule: function (columnName, editRule) {}
+
+
 $grid.onLoadCompleteEvent(function () {
     //数据加载完成，
 }).onGridCompleteEvent(function () {
