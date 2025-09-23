@@ -65,8 +65,17 @@ $.fn.showGrid = function () {}
      * @returns
      */
     $.fn.addTooltip = function (msg) {}
-
-
+    /**
+     * 数字输入框设置 jquery.bootstrp-touchspin.js
+     * options:{min: 0,max: 100,initval: '',step: 1,decimals: 0,stepinterval: 100..}
+     */
+    $.fn.numberSettings = function (options) {   
+        this.each(function () {
+            $(this).trigger("touchspin.updatesettings", options);
+        })
+    }
+//demo 重设最大值为10
+$("#ctrlid").numberSettings({max:10});
 //表单提交前校验事件，false不通过，true 通过。
 $frm.onFormBeforeValideEvent(function (obj, data) {
     var isApplyGift = $isApplyGift.prop("checked");
