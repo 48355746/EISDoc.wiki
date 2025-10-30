@@ -275,7 +275,8 @@ $.fn.addEqualToRule = function (targetId, message) {})
 ```
 -view.js 只读表单获取表单数据。
 ```
-var formJsonData = JSON.parse($frm.find("#formJsonData").val());
+var formJsonData = $frm.data("formData");
+在拦截器直接使用 formData或formJsonData也可以直接获取表单值。
 //表单id
 var frmName = $frm[0].id;
 ```
