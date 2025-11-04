@@ -76,6 +76,12 @@ $.fn.showGrid = function () {}
     }
 //demo 重设最大值为10
 $("#ctrlid").numberSettings({max:10});
+//日期控件设置开始时间
+$onboardingDate.data('datetimepicker').setStartDate('2025-01-01');
+//结束日期
+.setEndDate('2025-03-01');
+//详见：js/date-time/bootstrap-datetimepicker.js
+
 //表单提交前校验事件，false不通过，true 通过。
 $frm.onFormBeforeValideEvent(function (obj, data) {
     var isApplyGift = $isApplyGift.prop("checked");
