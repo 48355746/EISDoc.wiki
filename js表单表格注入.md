@@ -95,13 +95,24 @@ $frm.onFormBeforeValideEvent(function (obj, data) {
     return true;
 })
 //表单加载完事件，设置默认值，设置控件显示隐藏等。
-$frm.onFormLoadedEvent(function (obj, fs) {
-    
+$frm.onFormLoadedEvent(function (obj, fs,isbill) {
+    //fs 表单状态add edit view
+    //isbill 是否是审批单据 true，false
 });
+//表单保存前事件，返回true，false
+$frm.onFormBeforeSaveEvent(function(obj,data){
+//data表单数据
+//返回false会终止保存
+})
 //流程表单提交之前触发的回调函数
 $frm.onFormBeforeSubmitEvent(function (obj, billdata) {
     
 });
+//审批动作前事件，可以做审批校验
+$frm.onApprovalEvent(function(obj,action){
+//action  审批动作
+//返回false 审批会终止。
+})
 ```
 ## 验证
 ```
