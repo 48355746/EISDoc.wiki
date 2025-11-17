@@ -17,11 +17,11 @@
 ```
 //根据ID获取表单控件。
 var $isApplyGift = $frm.find('#IsApplyGift');
-//控件内容change事件,用于checkbox，select，radio
+//控件内容change事件,用于checkbox，select，radio,推荐使用表单的整体valuechange事件，参考$.fn.onFormValueChangeEvent 
 $isApplyGift.onChange(function (obj,value) {
     let ischecked=$(obj).is(':checked');
 });
-//控件input和change事件，用于input等输入框
+//控件input和change事件，用于input等输入框,推荐使用表单的整体valuechange事件，参考$.fn.onFormValueChangeEvent 
 $input.onInputChange(function(obj,value){
    alert(value);
 })
@@ -99,6 +99,11 @@ $frm.onFormLoadedEvent(function (obj, fs,isbill) {
     //fs 表单状态add edit view
     //isbill 是否是审批单据 true，false
 });
+//表单控件input change事件,name控件名称,type控件类型,value控件值,isbill是否为单据审批表单
+$frm.onFormValueChangeEvent(function(obj,name,type,value,isBill){
+    //富文本控件不触发
+    //处理表单控件值变化逻辑,参照value object,checkboxlist:[],checkbox:true or false。
+})
 //表单保存前事件，返回true，false
 $frm.onFormBeforeSaveEvent(function(obj,data){
 //data表单数据
