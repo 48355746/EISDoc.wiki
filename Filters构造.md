@@ -284,7 +284,7 @@ var filters= Filters.Builder()
                 {
                     "field":"Fid",
                     "op":"in",
-                    "query":{//子查询
+                    "subQuery":{//子查询
                         "tn":"WfCc",
                         "cn":"BillUid",
                         "filters":{
