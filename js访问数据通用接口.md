@@ -263,3 +263,8 @@ $.queryData( {
         NotNull
     }
 ```
+# 事件流调用
+```
+//eventUid 事件流FID，fids 数据uid 数组
+$.workflow.executeEventflow(eventUid, fids);
+```
