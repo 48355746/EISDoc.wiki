@@ -1,576 +1,666 @@
-# `dataGrid.js` 接口文档
+# `$grid.setEditRule` 使用说明
 
-## 1. 说明
+## 1. 作用
 
-本文根据以下源码整理：
+`$grid.setEditRule` 用来在运行时给 jqGrid 某一列设置或修改编辑校验规则。
 
-- `samples/Eis.WebHost/wwwroot/Scripts/Controls/dataGrid.js`
-
-整理范围包含：
-
-1. `$.jgrid.defaults` 上追加的默认行为
-2. `$.fn.extend(...)` 定义的 jqGrid 实例方法
-3. `$.jqgrid_custom` 自定义格式化器、编辑器、控件初始化器
-4. `$.jqgrid_custom_validate` 自定义校验器
-5. `$.jqgrid_search` 高级查询面板控件初始化器
-
-本文不展开底部那类仅用于全局事件代理的内部监听代码，例如文档级附件点击、参照点击之类的委托绑定。
-
-## 2. 分类总览
-
-按用途看，`dataGrid.js` 的对外接口大致分成 7 组：
-
-1. Grid 生命周期与布局适配
-2. 行内编辑与批量保存
-3. 行、列、单元格与客户端数据操作
-4. 查询、刷新与选中行读取
-5. 工具栏、分页栏与业务按钮初始化
-6. 表单弹窗与 Grid 事件绑定
-7. 自定义单元格组件、校验器与查询控件初始化器
-
-## 3. `$.jgrid.defaults` 默认扩展
-
-### 3.1 `serializeGridData(postData)`
-
-作用：
-
-- 统一把 jqGrid 请求参数序列化成 JSON 字符串
-- 如果 `postData.filters` 是字符串，会先转回对象再整体提交
-
-当前还顺手设置了：
-
-- `mtype = "post"`
-- `ajaxGridOptions.contentType = "application/json; charset=utf-8"`
-
-示例：
+项目当前实现本质上是直接修改该列的 `colModel[i].editrules`：
 
 ```js
-$("#grid-user").jqGrid({
-    url: "/basis/api/core/query",
-    datatype: "json",
-    postData: {
-        query: { table: "SysUser", columns: "Id,Fid,Name" },
-        filters: JSON.stringify($.rules("Name", "cn", "张三"))
-    }
-});
+$grid.setEditRule(colName, rules);
 ```
 
-## 4. Grid 实例方法 `$.fn.xxx`
-
-下面的 `$grid` 统一表示 jqGrid 的 jQuery 对象，例如：
+等价逻辑：
 
 ```js
-var $grid = $("#grid-user");
+colModel[i].editrules = rules;
 ```
 
-### 4.1 生命周期与布局适配
+这意味着：
 
-| 方法 | 说明 |
-| --- | --- |
-| `gridDestroy()` | 销毁当前 jqGrid 实例 |
-| `registerDestroy()` | 在 `ajaxloadstart.page` 时自动 `gridUnload` 并清理对话框 |
-| `autoWidth()` | 按父容器宽度重新设置 Grid 宽度 |
-| `customColumnSet()` | 监听拖拽换列、调整列宽，并把列宽配置回写服务端 |
-| `registerAutoWidth(tabControl, tabItem)` | 监听窗口缩放、侧栏折叠、Tab 切换、Widget 全屏并自动执行 `autoWidth()` |
+1. `setEditRule` 是整对象替换，不是增量合并。
+2. jqGrid 原生支持的 `editrules` 项，都可以直接传给它。
+3. 项目里定义的自定义校验函数，也可以通过 `custom + custom_func` 接入。
 
-示例：
+项目实现位置：
+
+- `samples/Eis.WebHost/bin/Release/net9.0/publish/wwwroot/js/fapcontrol.min.js`
+
+## 2. 方法签名
 
 ```js
-var $grid = $("#grid-user");
-
-$grid.registerDestroy();
-$grid.registerAutoWidth("myTab", "tab-user");
-$grid.customColumnSet();
+$grid.setEditRule(columnName, editRules);
 ```
 
-### 4.2 行内编辑与批量保存
+参数说明：
 
-| 方法 | 返回值 | 说明 |
+| 参数 | 类型 | 说明 |
 | --- | --- | --- |
-| `saveGridData()` | `boolean` | 保存当前所有处于编辑态的行 |
-| `saveSubgridRow(rowid)` | `[success, data, rowid]` | 保存指定行，并返回保存结果、响应数据、内部行 id |
-| `getRowNum(rowid)` | `number` | 获取行序号索引 |
-| `hasEditableRow()` | `boolean` | 判断表格里是否有正在编辑的行 |
-| `getRowidByValue(columnName, targetValue, isRef=false)` | `string \| null` | 按列值反查 `rowid` |
-| `batchEdit(callback)` | 无 | 让所有行进入编辑态，可对每行执行回调 |
-| `batchSave()` | 无 | 批量保存全部行 |
-| `batchCancel()` | 无 | 批量取消编辑，恢复原值 |
+| `columnName` | `string` | 列名，对应 `colModel.name` |
+| `editRules` | `object` | jqGrid 的 `editrules` 配置对象 |
 
 示例：
 
 ```js
-$grid.batchEdit(function (rowid) {
-    $grid.setEditRule("Quantity", {
-        required: true,
-        custom: true,
-        custom_func: $.jqgrid_custom_validate.gtZero
-    });
-});
-
-var ok = $grid.saveGridData();
-if (!ok) {
-    $.warningMsg("请先处理子表校验错误");
-}
+$grid.setEditRule("quantity", { required: true });
 ```
 
-### 4.3 行、列、单元格与客户端数据操作
+## 3. 一个很重要的特点：后设置会覆盖前设置
 
-#### 4.3.1 列显示与记录删除
-
-| 方法 | 说明 |
-| --- | --- |
-| `hideGridCol(...cols)` | 隐藏一列或多列 |
-| `showGridCol(...cols)` | 显示一列或多列 |
-| `records()` | 获取总记录数 |
-| `removeAllRows()` | 只在客户端移除全部行 |
-| `deleteAllRows()` | 删除全部行，必要时调用服务端删除接口 |
-| `deleteSelectedRows()` | 删除当前选中行 |
-| `setRowStyle(rowid, className)` | 给指定行附加 CSS 类 |
-
-示例：
+下面这种写法是错误示范：
 
 ```js
-$grid.hideGridCol("CreateBy", "CreateDate");
-$grid.setRowStyle(rowid, "warning");
-$grid.deleteSelectedRows();
+$grid.setEditRule("quantity", { required: true });
+$grid.setEditRule("quantity", { custom: true, custom_func: $.jqgrid_custom_validate.gtZero });
 ```
 
-#### 4.3.2 数值、行集合与遍历
+最终只会保留第二个对象，前面的 `required: true` 会被覆盖。
 
-| 方法 | 返回值 | 说明 |
-| --- | --- | --- |
-| `sum(...cols)` | `object` | 计算一个或多个列的合计值 |
-| `getAllRowids()` | `string[]` | 获取所有行 ID |
-| `getAllRows()` | `object[]` | 获取所有客户端行数据 |
-| `eachRow(callback)` | 无 | 遍历所有行 |
-| `formatRowData(callback)` | 无 | 批量格式化行数据并回写 |
-| `initOperColumnMenu(operColFormatCallback, otherColFormatCallback)` | 无 | 统一重绘操作列和其它列显示值 |
-
-示例：
+正确写法应该一次传完整：
 
 ```js
-var total = $grid.sum("Amount", "Tax");
-
-$grid.eachRow(function (rowData, rowid) {
-    if (rowData.Status === "Disable") {
-        $grid.setRowStyle(rowid, "text-muted");
-    }
-});
-```
-
-#### 4.3.3 单元格读写与规则调整
-
-| 方法 | 返回值 | 说明 |
-| --- | --- | --- |
-| `cellCtrl(rowid, colName, isref)` | `jQuery` | 取编辑态单元格控件 |
-| `getCellValue(rowid, colName, isRef)` | 任意 | 同时兼容只读态和编辑态取值 |
-| `setCellValue(rowid, colName, colValue)` | 无 | 设置单元格值并触发 `change` |
-| `setRowCellValue(rowid, rowData)` | 无 | 一次设置一行多个单元格值 |
-| `setEditRule(columnName, editRule)` | 无 | 合并指定列的 `editrules` |
-| `setSearchRule(columnName, searchoptions)` | 无 | 合并指定列的 `searchoptions` |
-| `setInitData(initData)` | 无 | 设置新增时的默认值 |
-
-说明：
-
-1. 当前版本的 `setEditRule` 是合并，不是整对象覆盖。
-2. `getCellValue` 遇到参照列时，可能返回 `{ refId, refName }`。
-
-示例：
-
-```js
-var rowid = $grid.getRowidByValue("Code", "A001");
-
-$grid.setCellValue(rowid, "Quantity", 10);
-$grid.setRowCellValue(rowid, {
-    Price: 100,
-    Amount: 1000
-});
-
-$grid.setEditRule("Quantity", {
+$grid.setEditRule("quantity", {
     required: true,
     custom: true,
     custom_func: $.jqgrid_custom_validate.gtZero
 });
+```
 
-$grid.setSearchRule("Status", {
-    sopt: ["eq", "ne"],
-    clearSearch: false
+## 4. jqGrid 原生支持的校验项
+
+根据当前项目打包进去的 Guriddo jqGrid 5.2.0，以及官方编辑文档，`editrules` 常用校验项如下：
+
+| 校验项 | 类型 | 说明 |
+| --- | --- | --- |
+| `required` | `boolean` | 必填校验 |
+| `number` | `boolean` | 必须为数字 |
+| `integer` | `boolean` | 必须为整数 |
+| `minValue` | `number` | 最小值限制 |
+| `maxValue` | `number` | 最大值限制 |
+| `email` | `boolean` | 邮箱格式校验 |
+| `url` | `boolean` | URL 格式校验 |
+| `date` | `boolean` | 日期格式校验 |
+| `time` | `boolean` | 时间格式校验，支持 `hh:mm`，可带 `am/pm` |
+| `custom` | `boolean` | 启用自定义校验 |
+| `custom_func` | `function` | 自定义校验函数 |
+
+官方参考：
+
+- https://guriddo.net/documentation/guriddo/javascript/user-guide/editing/
+
+## 5. 所有校验项的 Demo
+
+### 5.1 `required`
+
+```js
+$grid.setEditRule("supplier", {
+    required: true
 });
 ```
 
-### 4.4 查询、刷新与选中行读取
+适用场景：
 
-| 方法 | 返回值 | 说明 |
-| --- | --- | --- |
-| `getSelectedRows()` | `object[] \| null` | 获取当前选中行集合，兼容单选与多选 |
-| `getSelectedRow()` | `object \| null` | 获取当前选中的单行数据 |
-| `refresh()` | 无 | 重新加载 Grid，保留当前参数 |
-| `search(filters)` | 无 | 通过 `postData.filters` 追加搜索条件 |
-| `reload(filters)` | 无 | 通过 `postData.query.filters` 覆盖底层查询条件 |
-| `showQuickSearchbar()` | 无 | 打开顶部快速过滤栏 |
-| `globalLoadComplete()` | 无 | 内部统一初始化 tooltip |
-| `globalGridComplete()` | 无 | 内部统一处理移动端分页栏位置和 resize |
+- 供应商不能为空
+- 业务类型不能为空
+- 发票号码不能为空
 
-示例：
+### 5.2 `number`
 
 ```js
-var filters = $.groups("AND")
-    .rule("Status", "eq", "Enable")
-    .rule("Name", "cn", "张")
-    .getFilters();
-
-$grid.search(filters);
-
-var selected = $grid.getSelectedRows();
-if (selected) {
-    console.log(selected);
-}
+$grid.setEditRule("price", {
+    number: true
+});
 ```
 
-### 4.5 工具栏、分页栏与业务按钮初始化
+适用场景：
 
-#### 4.5.1 通用分页按钮
+- 单价
+- 金额
+- 税率
 
-| 方法 | 说明 |
+### 5.3 `integer`
+
+```js
+$grid.setEditRule("sortBy", {
+    integer: true
+});
+```
+
+适用场景：
+
+- 排序号
+- 数量只能录入整数的场景
+
+### 5.4 `minValue`
+
+```js
+$grid.setEditRule("discount", {
+    number: true,
+    minValue: 0
+});
+```
+
+适用场景：
+
+- 折扣不能小于 0
+- 数量不能小于 1
+
+### 5.5 `maxValue`
+
+```js
+$grid.setEditRule("discount", {
+    number: true,
+    maxValue: 100
+});
+```
+
+适用场景：
+
+- 折扣率不能大于 100
+- 百分比类输入
+
+### 5.6 `email`
+
+```js
+$grid.setEditRule("email", {
+    email: true
+});
+```
+
+适用场景：
+
+- 联系邮箱
+
+### 5.7 `url`
+
+```js
+$grid.setEditRule("website", {
+    url: true
+});
+```
+
+适用场景：
+
+- 官网地址
+- 外链地址
+
+注意：
+
+- jqGrid 对 URL 的校验比较严格，通常要求带协议头，如 `http://` 或 `https://`
+
+### 5.8 `date`
+
+```js
+$grid.setEditRule("planDate", {
+    date: true
+});
+```
+
+适用场景：
+
+- 计划日期
+- 到期日期
+
+说明：
+
+- jqGrid 会结合列的日期格式处理
+- 如果列配置了 `formatoptions.newformat` 或 `datefmt`，会按对应格式校验
+
+### 5.9 `time`
+
+```js
+$grid.setEditRule("startTime", {
+    time: true
+});
+```
+
+适用场景：
+
+- 开始时间
+- 结束时间
+
+说明：
+
+- 当前 jqGrid 支持 `hh:mm`
+- 可选 `am/pm`
+
+### 5.10 `custom + custom_func`
+
+```js
+$grid.setEditRule("quantity", {
+    custom: true,
+    custom_func: function (value, colName) {
+        if (parseFloat(value) <= 0) {
+            return [false, colName + "必须大于0"];
+        }
+        return [true, ""];
+    }
+});
+```
+
+这是项目里最常用的方式，适合处理业务规则。
+
+## 6. `custom_func` 的返回值与参数
+
+### 6.1 返回值
+
+自定义函数必须返回数组：
+
+```js
+[true, ""]
+```
+
+或：
+
+```js
+[false, "错误信息"]
+```
+
+含义：
+
+| 返回值 | 含义 |
 | --- | --- |
-| `addPagerButton(position, caption, title, id, icons, callback)` | 向分页栏追加自定义按钮，返回按钮 jQuery 对象 |
-| `initDefaultToolbar(search, searchTitle, refresh, refreshTitle, queryProgram)` | 初始化标准搜索/刷新工具栏，并支持常用查询 |
-| `initInlineNavToolbar(hasadd, hasedit, hasdelete, hasbatchedit, hassave, hascopy, hasimport)` | 初始化行内编辑按钮组 |
-| `initSimpleSearchButton(title)` | 初始化顶部快速搜索开关 |
+| `[true, ""]` | 校验通过 |
+| `[false, "错误信息"]` | 校验失败，显示错误信息 |
 
-示例：
+### 6.2 当前项目里实际可用的参数
 
-```js
-$grid.initDefaultToolbar(true, "高级查询", true, "刷新", true);
-$grid.initSimpleSearchButton("快速筛选");
-```
-
-#### 4.5.2 常用业务按钮
-
-| 方法 | 说明 |
-| --- | --- |
-| `initViewButton(title, callback, allowViewEdit)` | 查看详情按钮 |
-| `initAddButton(title, callback)` | 新增按钮 |
-| `initEditButton(title, callback)` | 编辑按钮 |
-| `initDeleteButton(title)` | 删除按钮 |
-| `initCopyButton(title)` | 复制按钮 |
-| `initBatchEditButton(title)` | 批量编辑表单按钮 |
-| `initTrackHistoryButton(title)` | 追溯历史按钮 |
-
-示例：
+在项目当前打包脚本里，自定义校验函数会按下面方式调用：
 
 ```js
-$grid.initAddButton("新增");
-$grid.initEditButton("编辑");
-$grid.initDeleteButton("删除");
-$grid.initViewButton("查看");
-$grid.initCopyButton("复制");
+custom_func.call(grid, value, colName, colIndex, colModel, rowid)
 ```
 
-#### 4.5.3 导入导出与分析按钮
-
-| 方法 | 说明 |
-| --- | --- |
-| `initImportButton(title)` | Excel 导入向导 |
-| `initExportExcelButton(title)` | Excel 导出向导 |
-| `initExportWordButton(title, bid)` | Word 模板导出向导 |
-| `initPrintButton(title)` | 打印按钮 |
-| `initExportFileButton(title="导出附件")` | 批量导出附件压缩包 |
-| `initDownloadButton(title="下载附件")` | 打开文件仓库下载面板 |
-| `initChartButton(title)` | 打开图表分析面板 |
-
-示例：
-
-```js
-$grid.initImportButton("导入");
-$grid.initExportExcelButton("导出 Excel");
-$grid.initExportWordButton("导出 Word", "BIZ_DOCX_TEMPLATE");
-$grid.initChartButton("图表分析");
-```
-
-### 4.6 表单弹窗
-
-#### 4.6.1 `showFormDialog(title, icon, fid, fs, initData, initFormDataCallback, allowViewEdit)`
-
-作用：
-
-- 统一打开数据表单弹窗
-- 支持 `add / edit / view`
-- 支持主表、子表、上一条/下一条、保存并继续新增、刷新当前表单
-
-参数说明：
+也就是说，除了 jqGrid 官方文档中常见的 `value`、`colName` 外，当前项目实际上还能拿到：
 
 | 参数 | 说明 |
 | --- | --- |
-| `title` | 弹窗标题 |
-| `icon` | 标题图标 class |
-| `fid` | 主数据 `Fid`，新增时通常传 `0` |
-| `fs` | 表单状态，常见值：`add`、`edit`、`view` |
-| `initData` | 默认数据 |
-| `initFormDataCallback` | 表单加载后的初始化回调 |
-| `allowViewEdit` | 查看态是否允许切换编辑 |
+| `value` | 当前输入值 |
+| `colName` | 当前列名或列标题文本 |
+| `colIndex` | 当前列索引 |
+| `colModel` | 当前列的 `colModel` 配置 |
+| `rowid` | 当前编辑行的行 ID |
+| `this` | 当前 grid 对象 |
 
-示例：
+所以你可以在自定义校验里直接读当前行、当前列，甚至发起数据存在性检查。
 
-```js
-$grid.showFormDialog(
-    "编辑",
-    "fa fa-pencil",
-    rowData.fid,
-    "edit",
-    {},
-    function () {
-        $("#frm-grid-user #UserName").focus();
-    }
-);
-```
+## 7. 项目内置的自定义校验器
 
-### 4.7 Grid 事件快捷绑定器
+项目内已经在 `$.jqgrid_custom_validate` 里扩展了几个常用校验器，位置：
 
-| 方法 | 触发时机 |
-| --- | --- |
-| `onBeforeRequest(callback)` | Grid 发起请求前 |
-| `onLoadCompleteEvent(callback)` | 数据加载完成 |
-| `onSelectRow(callback)` | 选中行变化 |
-| `onBeforeCopy(callback)` | 复制行前 |
-| `onGridCompleteEvent(callback)` | Grid DOM 绘制完成 |
-| `onInlineBeforeAddRowEvent(callback)` | 行内新增前 |
-| `onInlineEditRowEvent(callback)` | 行进入编辑态 |
-| `onInlineAfterSaveRowEvent(callback)` | 行内保存后 |
-| `onInlineAfterDeleteRowEvent(callback)` | 行删除后 |
-| `onInlineInputChangeEvent(callback)` | 行内输入框值变化 |
+- `samples/Eis.WebHost/bin/Release/net9.0/publish/wwwroot/js/fapcontrol.min.js`
 
-示例：
+### 7.1 `$.jqgrid_custom_validate.mobile`
+
+手机号格式校验。
 
 ```js
-$grid.onLoadCompleteEvent(function (obj, data) {
-    console.log("load complete", data);
-});
-
-$grid.onInlineEditRowEvent(function (obj, rowid) {
-    $grid.setEditRule("Quantity", {
-        required: true,
-        custom: true,
-        custom_func: $.jqgrid_custom_validate.gtZero
-    });
-});
-```
-
-## 5. `$.jqgrid_custom` 自定义组件与格式化器
-
-## 5.1 命名规律
-
-`$.jqgrid_custom` 里的接口基本遵循下面这套约定：
-
-| 后缀 | 用途 |
-| --- | --- |
-| `Format` | 单元格显示格式化 |
-| `Unformat` | 从显示值还原底层值 |
-| `Init` | 编辑控件初始化 |
-| `Element` | 自定义编辑器 HTML / jQuery 元素 |
-| `Value` | 自定义编辑器取值/设值 |
-
-此外还有两个通用辅助方法：
-
-| 方法 | 说明 |
-| --- | --- |
-| `validationCell(elem, errmsg, irow, icol)` | 给单元格挂校验错误样式和提示 |
-| `clearQuickSearchbar(stype, elem, value)` | 清空快速查询控件，兼容多选下拉 |
-
-## 5.2 组件族清单
-
-| 组件族 | 相关方法 | 作用 |
-| --- | --- | --- |
-| 图标 | `iconFormat / iconUnformat / iconInit / iconElement / iconValue` | 图标选择与显示 |
-| 颜色 | `colorFormat / colorUnformat / colorInit / colorElement / colorValue` | 颜色选择器 |
-| 评分 | `ratingFormat / ratingUnformat / ratingInit / ratingElement / ratingValue` | 星级评分 |
-| 密码 | `passwordFormat / passwordUnformat` | 密码脱敏显示 |
-| 多选下拉 | `multiComboboxFormat / multiComboboxUnformat / multiComboboxInit / multiComboboxElement / multiComboboxValue` | 多选枚举 |
-| 附件 | `fileFormat / fileUnformat / fileInit / fileElement / fileValue` | 附件上传与查看 |
-| 数值滑条 | `sliderInit` | 滑动范围控件 |
-| 数字微调 | `numberInit` | TouchSpin 数字输入 |
-| 图片 | `imageFormat / imageUnformat / imageInit / imageElement / imageValue` | 图片预览/编辑 |
-| 城市联动 | `cityInit` | 省市区选择 |
-| 多语言 | `multilangFormat / multilangUnformat / multilangInit / multilangElement / multilangValue` | 多语字段 |
-| 单选参照 | `referenceFormat / referenceUnformat / referenceInit / referenceElement / referenceValue` | 参照弹窗 |
-| 多选参照 | `multiReferenceFormat / multiReferenceUnformat / multiReferenceInit / multiReferenceElement / multiReferenceValue` | 多选参照 |
-| 布尔显示 | `checkboxFormat / checkboxUnformat` | 是/否标签显示 |
-| 日期时间 | `dateFormat / dateUnformat / dateInit / dateElement / dateValue` | 日期、时间、年月、年份 |
-| 标签 | `tagInit / tagElement / tagValue` | Tag 录入 |
-| 富文本 | `richtextFormat / richtextUnformat / richtextInit / richtextElement / richtextValue` | 富文本编辑 |
-| 数学公式 | `latexFormat / latexUnformat / latexInit / latexElement / latexValue` | MathQuill 公式 |
-| HTML 转义 | `htmlEncodeFormat` | 安全输出文本 |
-
-## 5.3 自定义列配置示例
-
-### 5.3.1 参照列
-
-```js
-{
-    name: "Supplier",
-    label: "供应商",
-    editable: true,
-    formatter: $.jqgrid_custom.referenceFormat,
-    unformat: $.jqgrid_custom.referenceUnformat,
-    edittype: "custom",
-    editoptions: {
-        custom_element: $.jqgrid_custom.referenceElement,
-        custom_value: $.jqgrid_custom.referenceValue,
-        otherOptions: {
-            label: "供应商",
-            colUid: "Supplier",
-            refType: "Data",
-            refWhere: ""
-        }
-    },
-    dataInit: $.jqgrid_custom.referenceInit
-}
-```
-
-### 5.3.2 日期列
-
-```js
-{
-    name: "StartDate",
-    label: "开始日期",
-    editable: true,
-    formatter: $.jqgrid_custom.dateFormat,
-    unformat: $.jqgrid_custom.dateUnformat,
-    edittype: "custom",
-    editoptions: {
-        custom_element: $.jqgrid_custom.dateElement,
-        custom_value: $.jqgrid_custom.dateValue,
-        otherOptions: {
-            ctype: "date",
-            format: "Y-mm-dd"
-        }
-    },
-    dataInit: $.jqgrid_custom.dateInit
-}
-```
-
-### 5.3.3 附件列
-
-```js
-{
-    name: "Annex",
-    label: "附件",
-    editable: true,
-    formatter: $.jqgrid_custom.fileFormat,
-    unformat: $.jqgrid_custom.fileUnformat,
-    edittype: "custom",
-    editoptions: {
-        custom_element: $.jqgrid_custom.fileElement,
-        custom_value: $.jqgrid_custom.fileValue,
-        otherOptions: {
-            allowSuffix: ["doc", "docx", "pdf"],
-            fileCount: 5
-        }
-    },
-    dataInit: $.jqgrid_custom.fileInit
-}
-```
-
-## 6. `$.jqgrid_custom_validate` 自定义校验器
-
-| 方法 | 说明 | 返回约定 |
-| --- | --- | --- |
-| `mobile(value)` | 手机号校验 | `[true, ""]` 或 `[false, "请输入正确的手机号"]` |
-| `gtZero(value, label)` | 必须大于 0 | `[boolean, message]` |
-| `notNullUnique(value, label, index, colmodel, rowid)` | 必填且唯一，兼容服务端与客户端重复检测 | `[boolean, message]` |
-| `nullUnique(value, label, index, colmodel, rowid)` | 可空但若填写则必须唯一 | `[boolean, message]` |
-
-示例：
-
-```js
-$grid.setEditRule("Mobile", {
+$grid.setEditRule("mobile", {
     custom: true,
     custom_func: $.jqgrid_custom_validate.mobile
 });
+```
 
-$grid.setEditRule("Code", {
-    required: true,
+说明：
+
+- 允许空值
+- 非空时校验中国大陆手机号格式
+
+### 7.2 `$.jqgrid_custom_validate.gtZero`
+
+必须大于 0。
+
+```js
+$grid.setEditRule("quantity", {
+    custom: true,
+    custom_func: $.jqgrid_custom_validate.gtZero
+});
+```
+
+适用场景：
+
+- 数量
+- 单价
+- 金额
+
+### 7.3 `$.jqgrid_custom_validate.notNullUnique`
+
+非空且唯一。
+
+```js
+$grid.setEditRule("supplier", {
     custom: true,
     custom_func: $.jqgrid_custom_validate.notNullUnique
 });
 ```
 
-## 7. `$.jqgrid_search` 高级查询面板控件初始化器
+说明：
 
-这些方法主要给高级查询面板或工具栏搜索控件使用。
+1. 值不能为空
+2. 当前 grid 中不能重复
+3. 服务端数据中也不能重复
 
-| 方法 | 说明 |
-| --- | --- |
-| `numberInit(elem)` | 数字输入 |
-| `datetimeInit(elem)` | 日期时间选择 |
-| `dateInit(elem)` | 日期选择 |
-| `timeInit(elem)` | 时间选择 |
-| `ymInit(elem, options)` | 年月选择 |
-| `yearInit(elem)` | 年份选择 |
-| `comboboxInit(elem)` | 多选下拉初始化 |
-| `multiComboboxValue(elem, oper)` | 多选下拉取值 |
+适用场景：
 
-示例：
+- 编码
+- 名称
+- 供应商等唯一字段
+
+### 7.4 `$.jqgrid_custom_validate.nullUnique`
+
+允许空值，但如果填写了就必须唯一。
 
 ```js
-$("#gs_StartDate").each(function () {
-    $.jqgrid_search.dateInit(this);
+$grid.setEditRule("code", {
+    custom: true,
+    custom_func: $.jqgrid_custom_validate.nullUnique
 });
 ```
 
-## 8. 常见组合用法
+适用场景：
 
-### 8.1 标准列表页
+- 选填编码
+- 选填外部编号
+
+## 8. 推荐的组合写法
+
+### 8.1 必填 + 大于 0
 
 ```js
-var $grid = $("#grid-user");
-
-$grid.registerDestroy();
-$grid.registerAutoWidth("mainTabs", "tab-user");
-$grid.initDefaultToolbar(true, "高级查询", true, "刷新", true);
-$grid.initSimpleSearchButton("快速搜索");
-$grid.initAddButton("新增");
-$grid.initEditButton("编辑");
-$grid.initDeleteButton("删除");
-$grid.initViewButton("查看");
+$grid.setEditRule("quantity", {
+    required: true,
+    custom: true,
+    custom_func: $.jqgrid_custom_validate.gtZero
+});
 ```
 
-### 8.2 行内编辑子表
+### 8.2 必填 + 数字 + 最小值
 
 ```js
-var $grid = $("#grid-orderitem");
+$grid.setEditRule("price", {
+    required: true,
+    number: true,
+    minValue: 0.01
+});
+```
 
-$grid.initInlineNavToolbar(true, true, true, true, true, true, false);
+### 8.3 必填 + 整数 + 区间限制
 
-$grid.onInlineEditRowEvent(function (obj, rowid) {
-    $grid.setEditRule("Quantity", {
+```js
+$grid.setEditRule("sortBy", {
+    required: true,
+    integer: true,
+    minValue: 1,
+    maxValue: 9999
+});
+```
+
+### 8.4 必填 + 自定义最大值限制
+
+```js
+$grid.setEditRule("quantity", {
+    required: true,
+    custom: true,
+    custom_func: function (value, colName, colIndex, colModel, rowid) {
+        var maxQuantity = 100;
+        if (parseFloat(value) > maxQuantity) {
+            return [false, colName + "不能大于" + maxQuantity];
+        }
+        return [true, ""];
+    }
+});
+```
+
+### 8.5 允许空，但填写后必须是合法邮箱
+
+```js
+$grid.setEditRule("email", {
+    email: true
+});
+```
+
+### 8.6 允许空，但填写后必须唯一
+
+```js
+$grid.setEditRule("outerCode", {
+    custom: true,
+    custom_func: $.jqgrid_custom_validate.nullUnique
+});
+```
+
+## 9. 项目中的真实示例
+
+### 9.1 数量和单价必须大于 0
+
+文件：
+
+- `samples/Eis.WebHost/bin/Release/net9.0/publish/wwwroot/Scripts/PluginGrid/Crm/crmsuborderproduct.js`
+
+代码：
+
+```js
+$grid.setEditRule("quantity", { custom: true, custom_func: $.jqgrid_custom_validate.gtZero });
+$grid.setEditRule("prodPrice", { custom: true, custom_func: $.jqgrid_custom_validate.gtZero });
+```
+
+### 9.2 退货数量不能大于可退数量
+
+文件：
+
+- `samples/Eis.WebHost/bin/Release/net9.0/publish/wwwroot/Scripts/PluginGrid/Crm/crmsubreturnproduct.js`
+
+代码：
+
+```js
+$grid.setEditRule("quantity", {
+    custom: true,
+    custom_func: function (value, label, index) {
+        if (parseFloat(value) > maxQuantity) {
+            return [false, label + "不能大于" + maxQuantity];
+        } else {
+            return [true, ""];
+        }
+    }
+});
+```
+
+### 9.3 在特定页面状态下将字段改成必填
+
+文件：
+
+- `samples/Eis.WebHost/bin/Release/net9.0/publish/wwwroot/Scripts/PluginGrid/Sc/scsubmaterials.js`
+
+代码：
+
+```js
+if (url.toLowerCase().includes("workflow/business/apply")) {
+    $grid.setEditRule("supplier", { required: true });
+}
+```
+
+### 9.4 非空且唯一
+
+文件：
+
+- `samples/Eis.WebHost/bin/Release/net9.0/publish/wwwroot/Scripts/PluginGrid/Fap/faptestdemochild.js`
+
+代码：
+
+```js
+$grid.setEditRule("supplier", {
+    custom: true,
+    custom_func: $.jqgrid_custom_validate.notNullUnique
+});
+```
+
+## 10. 推荐使用时机
+
+### 10.1 固定规则
+
+如果某列无论何时都使用同一套规则，建议在 grid 初始化完成后统一设置：
+
+```js
+$grid.setEditRule("quantity", {
+    required: true,
+    custom: true,
+    custom_func: $.jqgrid_custom_validate.gtZero
+});
+```
+
+### 10.2 依赖页面状态的规则
+
+建议放在：
+
+- `onLoadCompleteEvent`
+- `onGridCompleteEvent`
+- 外部页面状态切换逻辑
+
+### 10.3 依赖当前行数据的规则
+
+建议放在：
+
+- `onInlineEditRowEvent`
+
+例如：
+
+```js
+$grid.onInlineEditRowEvent(function (obj, rowid, opt) {
+    var maxQuantity = 50;
+    $grid.setEditRule("quantity", {
+        custom: true,
+        custom_func: function (value, colName) {
+            if (parseFloat(value) > maxQuantity) {
+                return [false, colName + "不能大于" + maxQuantity];
+            }
+            return [true, ""];
+        }
+    });
+});
+```
+
+## 11. 常见坑
+
+### 11.1 用的是列名，不是标题
+
+正确：
+
+```js
+$grid.setEditRule("quantity", { required: true });
+```
+
+错误：
+
+```js
+$grid.setEditRule("数量", { required: true });
+```
+
+### 11.2 多次调用会覆盖
+
+错误：
+
+```js
+$grid.setEditRule("price", { required: true });
+$grid.setEditRule("price", { number: true });
+```
+
+正确：
+
+```js
+$grid.setEditRule("price", {
+    required: true,
+    number: true
+});
+```
+
+### 11.3 `custom: true` 时必须提供 `custom_func`
+
+错误：
+
+```js
+$grid.setEditRule("quantity", {
+    custom: true
+});
+```
+
+正确：
+
+```js
+$grid.setEditRule("quantity", {
+    custom: true,
+    custom_func: $.jqgrid_custom_validate.gtZero
+});
+```
+
+### 11.4 自定义校验函数必须返回数组
+
+错误：
+
+```js
+custom_func: function (value) {
+    return false;
+}
+```
+
+正确：
+
+```js
+custom_func: function (value) {
+    return [false, "值不合法"];
+}
+```
+
+### 11.5 如果规则依赖当前行，不要全局写死
+
+例如“本行数量不能大于该行对应产品的最大值”，就应该在进入行编辑时重新设置。
+
+## 12. 一个完整 Demo
+
+```js
+$grid.onGridCompleteEvent(function () {
+    $grid.setEditRule("supplier", {
+        required: true
+    });
+
+    $grid.setEditRule("quantity", {
         required: true,
         custom: true,
         custom_func: $.jqgrid_custom_validate.gtZero
     });
+
+    $grid.setEditRule("email", {
+        email: true
+    });
 });
 
-$grid.onInlineAfterSaveRowEvent(function (obj, rowid, res) {
-    console.log("saved", rowid, res);
+$grid.onInlineEditRowEvent(function (obj, rowid, opt) {
+    var maxQuantity = 100;
+
+    $grid.setEditRule("quantity", {
+        required: true,
+        custom: true,
+        custom_func: function (value, colName, colIndex, colModel, rowid) {
+            if (parseFloat(value) <= 0) {
+                return [false, colName + "必须大于0"];
+            }
+            if (parseFloat(value) > maxQuantity) {
+                return [false, colName + "不能大于" + maxQuantity];
+            }
+            return [true, ""];
+        }
+    });
 });
 ```
 
-### 8.3 查询当前选中数据并导出
+## 13. 小结
 
-```js
-var rows = $grid.getSelectedRows();
-if (!rows) {
-    return;
-}
+`$grid.setEditRule` 的核心要点只有三条：
 
-$grid.initExportExcelButton("导出 Excel");
-$grid.initExportFileButton("导出附件");
-```
+1. 它本质上就是替换列的 `editrules`
+2. jqGrid 原生校验项和项目自定义校验器都能用
+3. 动态业务规则优先放到 `onInlineEditRowEvent` 中设置
 
-## 9. 使用建议
+如果后续要扩展新的通用校验，建议统一加到：
 
-1. 业务页优先调用 `$.fn` 方法，不要直接拼 `jqGrid('setGridParam', ...)`，这样更容易复用项目约定。
-2. 需要动态改校验时，优先用 `setEditRule` 和 `$.jqgrid_custom_validate`。
-3. 需要特殊列编辑器时，优先复用 `$.jqgrid_custom` 已提供的组件族。
-4. `showFormDialog()` 已经封装了主表、子表、上一条/下一条和保存逻辑，普通页面不建议重复造轮子。
-5. `globalLoadComplete()`、`globalGridComplete()` 更偏框架内部使用，业务页通常只需要绑定 `onLoadCompleteEvent()` / `onGridCompleteEvent()`。
+- `$.jqgrid_custom_validate`
+
+这样业务脚本就可以直接复用。
