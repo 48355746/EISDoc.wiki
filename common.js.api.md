@@ -357,7 +357,7 @@ $.deleteData("Fid", ["1001", "1002"], "FdSupplier", function () {
 ```js
 $.queryData({
     table: "FdSupplier",
-    columns: ["Fid", "Name"],
+    columns: "Fid,Name",
     filters: {
         groupOp: "AND",
         rules: [{ field: "Name", op: "cn", data: "测试" }]
@@ -388,7 +388,7 @@ $.queryData({
 ```js
 var row = $.getData({
     table: "FdSupplier",
-    columns: ["Fid", "Name"],
+    columns: "Fid,Name",
     filters: {
         groupOp: "AND",
         rules: [{ field: "Fid", op: "eq", data: fid }]
