@@ -168,7 +168,8 @@ $grid.eachRow(function (rowData, rowid) {
 | `setRowCellValue(rowid, rowData)` | 无 | 一次设置一行多个单元格值 |
 | `setEditRule(columnName, editRule)` | 无 | 合并指定列的 `editrules` |
 | `setSearchRule(columnName, searchoptions)` | 无 | 合并指定列的 `searchoptions` |
-| `setInitData(initData)` | 无 | 设置新增时的默认值 |
+| `setInitData(initData)` | 无 | 设置新增时的默认值，参数object |
+| `setSummaryData(summaryData)` | 无 | 设置汇总行数据，参数object |
 
 说明：
 
