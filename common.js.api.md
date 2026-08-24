@@ -80,15 +80,15 @@ $.bootboxDialog({
     url: "/Basis/Component/DataForm",
     data: { fid: "123" },
     buttons: {
-    cancel: { label: $.lang("cancel", "取消"), className: "btn-default" },
-    ok: {
-        label: $.lang("ok", "确定"), className: "btn-primary",
-        callback: () => {
-            const result = okCalllback?.();
-            if (typeof result === 'boolean') return result;
+        cancel: { label: $.lang("cancel", "取消"), className: "btn-default" },
+        ok: {
+            label: $.lang("ok", "确定"), className: "btn-primary",
+            callback: () => {
+                const result = okCalllback?.();
+                if (typeof result === 'boolean') return result;
+            }
         }
-    }
-},
+    },
     callback: function () {
         console.log("加载完成");
     }
