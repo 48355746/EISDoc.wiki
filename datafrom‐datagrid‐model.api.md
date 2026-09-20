@@ -143,7 +143,7 @@
 
 | 字段 | 类型/默认值 | 说明 |
 | --- | --- | --- |
-| `title` | `string?` | 表格标题；当表格作为 `DataFormModel.subGrids` 中的表单子表时为必填。 |
+| `title` | `string?` | 表格标题；当表格作为 `DataFormModel.subGrids` 中的表单子表或多表Tab布局时为必填。 |
 | `description` | `string?` | 表格描述，用于补充标题或业务用途说明。 |
 | `ctrlId` | `string`，必填 | 表格控件唯一标识。后端模型使用 `required`，前端配置必须传入。 |
 | `table` | `string`，必填 | 表格数据来源表名。后端模型使用 `required`，前端配置必须传入。 |
