@@ -89,6 +89,7 @@
       "multiSelection": false,
       "showSearchBar": false,
       "showPager": true,
+      "shrink": true, // true 时表格宽度自适应
       "rows": 10,
       "reportGridUid": null,
       "operationButtons": 285,
@@ -101,6 +102,7 @@
         "Price": "0",
         "TotalAmount": "0"
       },
+      "initRowDatas": null, // 仅 rowEdit=true 且 gridStatus="Add" 时使用；初始行对象数组
       "readonlyCols": [],
       "disabledCols": [],
       "editableCols": ["ProductName", "Spec", "Qty", "Price", "TotalAmount"],
@@ -139,35 +141,72 @@
 
 ### 3.3 关键字段说明
 
-- `title`：表格标题。
-- `description`：表格描述。
-- `ctrlId`：表格控件唯一标识。
-- `table`：表格对应的数据表名。
-- `columns`：需要显示或处理的列，逗号分隔。
-- `filters`：过滤条件。
-- `multiSelection`：是否允许多选。
-- `showSearchBar`：是否显示搜索栏。
-- `showPager`：是否显示分页栏。
-- `rows`：每页显示行数。
-- `reportGridUid`：关联报表配置 UID。
-- `operationButtons`：操作按钮配置，推荐优先查本文中的枚举值说明。
-- `rowEdit`：是否使用行内编辑，`true` 表示行编辑，`false` 表示弹窗编辑。
-- `gridStatus`：表格状态，推荐使用 `Add` / `Edit` / `View`。
-- `isSubGrid`：是否按子表方式处理。
-- `hasOperCol`：是否显示操作列。
-- `defaultData`：新增行默认值。
-- `readonlyCols`：只读列。
-- `disabledCols`：禁用列。
-- `editableCols`：可编辑列。
-- `hiddenCols`：隐藏列。
-- `requiredCols`：必填列。
-- `showableCols`：可见列。
-- `orderbyAsc`：升序排序列。
-- `orderBy`：综合排序表达式。
-- `orderbyDesc`：降序排序列。
-- `showSummaryFooter`：是否显示底部汇总。
+| 字段 | 类型/默认值 | 说明 |
+| --- | --- | --- |
+| `title` | `string?` | 表格标题；当表格作为 `DataFormModel.subGrids` 中的表单子表时为必填。 |
+| `description` | `string?` | 表格描述，用于补充标题或业务用途说明。 |
+| `ctrlId` | `string`，必填 | 表格控件唯一标识。后端模型使用 `required`，前端配置必须传入。 |
+| `table` | `string`，必填 | 表格数据来源表名。后端模型使用 `required`，前端配置必须传入。 |
+| `columns` | `string`，默认 `"*"` | 需要显示或处理的列，多个列以逗号分隔；`"*"` 表示按默认列集处理。 |
+| `filters` | `MvcFilters?` | 数据过滤条件。`isSubGrid = true` 时，默认过滤条件为“主表主键列 = 主表主键值”；其他场景可以传入自定义过滤条件。具体结构见 [jqGrid `filters` 过滤条件说明](jqgrid-filter.md)。 |
+| `multiSelection` | `bool`，默认 `false` | 是否允许多选。 |
+| `showSearchBar` | `bool`，默认 `false` | 是否显示搜索栏。 |
+| `showPager` | `bool?` | 是否显示分页栏；未设置时由控件默认行为决定。 |
+| `shrink` | `bool?` | 是否启用表格宽度自适应；`true` 表示表格宽度自适应。 |
+| `rows` | `int`，默认 `10` | 每页行数。 |
+| `reportGridUid` | `string?` | `apppagegrid` 的报表配置 UID；存在时会从对应报表设置的 `datasql` 取数。 |
+| `operationButtons` | `OperationButtons`，默认 `None` | 操作按钮配置，支持位运算组合，详见本文 [OperationButtons](#42-operationbuttons)。 |
+| `rowEdit` | `bool`，默认 `false` | 编辑方式：`true` 为点击行进入行内编辑；`false` 为弹窗编辑。 |
+| `gridStatus` | `FormStatus?` | 表格状态：`Add` / `Edit` / `View`。当 `rowEdit = true` 时，此值还决定 `RowSaveModel` 的保存模式：`Add` 使用 `Client`，`Edit` 使用 `Server`。 |
+| `isSubGrid` | `bool?` | 是否为表单子表模式；单表模式无需设置。 |
+| `hasOperCol` | `bool?` | 是否包含操作列。 |
+| `defaultData` | `Dictionary<string, string>?` | 新增记录时的默认字段值。 |
+| `initRowDatas` | `List<JsonElement>?` | 初始行数据，仅在 `rowEdit = true` 且 `gridStatus = "Add"` 时使用。值为行对象数组，详见 [3.4 初始行数据](#34-初始行数据-initrowdatas)。 |
+| `readonlyCols` | `IList<string>` | 查看/非编辑状态显示的列。 |
+| `disabledCols` | `IList<string>` | 编辑状态下以 Disabled 方式处理的列。 |
+| `editableCols` | `IList<string>` | 可编辑列。 |
+| `hiddenCols` | `IList<string>` | 隐藏列。 |
+| `requiredCols` | `IList<string>` | 必填列。 |
+| `showableCols` | `IList<string>` | 可见列。 |
+| `orderbyAsc` | `string?` | 升序排序列，多个列以逗号分隔。 |
+| `orderBy` | `string?` | 混合排序表达式，多个列以逗号分隔；格式为 `列名 asc/desc`，如 `"Name asc,Age desc"`。 |
+| `orderbyDesc` | `string?` | 降序排序列，多个列以逗号分隔。 |
+| `showSummaryFooter` | `bool`，默认 `false` | 是否在 Footer 显示聚合统计。 |
 
-### 3.4 DataGridModel JSON 示例
+### 3.4 初始行数据 `initRowDatas`
+
+`initRowDatas` 用于在新增状态预先写入多条表格行。只有同时满足以下条件时才使用：
+
+1. `rowEdit = true`；
+2. `gridStatus = "Add"`。
+
+每一项都是一个行对象，属性名使用表格列名。例如，下面配置会创建两条初始明细：
+
+```jsonc
+{
+  "ctrlId": "gridTestSub",
+  "table": "FapTestDemoChild",
+  "rowEdit": true,
+  "gridStatus": "Add",
+  "initRowDatas": [
+    { "Quality": 30, "Remark": "第一条初始数据" },
+    { "Quality": 40, "Remark": "第二条初始数据" }
+  ]
+}
+```
+
+`initRowDatas` 的后端类型为 `List<JsonElement>`，因此每行可保留数值、布尔值、数组和嵌套对象等 JSON 类型，不应将整行预先序列化为 JSON 字符串。
+
+使用 jQuery `.load(url, data)` 等表单方式提交 `DataFormModel` 时，jQuery 会将数组对象扁平化为类似下面的 `application/x-www-form-urlencoded` 键：
+
+```text
+subGrids[0][initRowDatas][0][Quality]=30
+subGrids[0][initRowDatas][1][Quality]=40
+```
+
+`InitRowDatas` 已配置专用模型绑定器，可将上述扁平化键还原为行对象集合；也支持直接将完整 JSON 数组作为该字段的值。若接口使用 `application/json` 提交，则按普通 JSON 数组传递即可。
+
+### 3.5 DataGridModel JSON 示例
 
 ```jsonc
 {
@@ -180,18 +219,20 @@
   "multiSelection": false, // 是否允许多选
   "showSearchBar": false, // 是否显示搜索栏
   "showPager": true, // 是否显示分页栏
+  "shrink": true, // true=表格宽度自适应
   "rows": 10, // 每页显示行数
   "reportGridUid": null, // 报表配置UID
   "operationButtons": 285, // CRUD = Search + Add + Edit + Delete + View
   "rowEdit": true, // true=行内编辑，false=弹窗编辑
   "gridStatus": "Edit", // 表格状态：Add / Edit / View
-  "isSubGrid": true, // 是否作为子表处理
-  "hasOperCol": true, // 是否显示操作列
+  "isSubGrid": true, // 表单子表模式；单表模式无需设置
+  "hasOperCol": true, // 是否包含操作列
   "defaultData": {
     "Qty": "1",
     "Price": "0",
     "TotalAmount": "0"
   },
+  "initRowDatas": null, // rowEdit=true 且 gridStatus="Add" 时传入初始行对象数组
   "readonlyCols": [],
   "disabledCols": [],
   "editableCols": ["ProductName", "Spec", "Qty", "Price", "TotalAmount"],
@@ -205,10 +246,13 @@
 }
 ```
 
-### 3.5 DataGridModel 使用建议
+### 3.6 DataGridModel 使用建议
 
-- 如果表格作为主表子表使用，建议设置 `isSubGrid = true`。
-- 如果需要主表内直接编辑子表明细，建议设置 `rowEdit = true`。
+- `ctrlId` 与 `table` 是后端必填属性；作为 `subGrids` 项时还应提供 `title`。
+- 如果表格作为主表子表使用，设置 `isSubGrid = true`；此时可使用主表主键关联的默认过滤条件，也可根据业务传入 `filters` 覆盖/补充条件。
+- 如果需要主表内直接编辑子表明细，设置 `rowEdit = true`；新增行编辑使用 `gridStatus = "Add"`，编辑既有数据使用 `gridStatus = "Edit"`。
+- 若要预置多条新增明细，配合 `rowEdit = true`、`gridStatus = "Add"` 和 `initRowDatas` 使用；单行默认值仍使用 `defaultData`。
+- 当容器宽度变化或希望列宽随表格调整时，可设置 `shrink = true`。
 - 如果是后台管理类表格，可优先考虑 `operationButtons = 285` 或 `8477`。
 - 如果只是展示列表，可将 `operationButtons = 0`。
 - 如果需要汇总金额、数量等数据，可设置 `showSummaryFooter = true`。
