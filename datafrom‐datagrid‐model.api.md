@@ -112,7 +112,8 @@
       "orderbyAsc": null,
       "orderBy": "ProductName asc",
       "orderbyDesc": null,
-      "showSummaryFooter": true
+      "showSummaryFooter": true,
+      "grouping": null // 不分组；需要分组时传入下方 3.5 的配置对象
     }
   ]
 }
@@ -143,7 +144,7 @@
 
 | 字段 | 类型/默认值 | 说明 |
 | --- | --- | --- |
-| `title` | `string?` | 表格标题；当表格作为 `DataFormModel.subGrids` 中的表单子表或多表Tab布局时为必填。 |
+| `title` | `string?` | 表格标题；当表格作为 `DataFormModel.subGrids` 中的表单子表时或多表Tab布局时为必填。 |
 | `description` | `string?` | 表格描述，用于补充标题或业务用途说明。 |
 | `ctrlId` | `string`，必填 | 表格控件唯一标识。后端模型使用 `required`，前端配置必须传入。 |
 | `table` | `string`，必填 | 表格数据来源表名。后端模型使用 `required`，前端配置必须传入。 |
@@ -171,7 +172,8 @@
 | `orderbyAsc` | `string?` | 升序排序列，多个列以逗号分隔。 |
 | `orderBy` | `string?` | 混合排序表达式，多个列以逗号分隔；格式为 `列名 asc/desc`，如 `"Name asc,Age desc"`。 |
 | `orderbyDesc` | `string?` | 降序排序列，多个列以逗号分隔。 |
-| `showSummaryFooter` | `bool`，默认 `false` | 是否在 Footer 显示聚合统计。 |
+| `showSummaryFooter` | `bool`，默认 `false` | 是否在 Footer 显示全表聚合统计。 |
+| `grouping` | `GroupingOptions?` | 行分组配置。非 `null` 时后端将其转换为 jqGrid 的 `grouping: true` 与 `groupingView`；详见 [3.5 分组设置](#35-分组设置-grouping)。 |
 
 ### 3.4 初始行数据 `initRowDatas`
 
@@ -206,7 +208,51 @@ subGrids[0][initRowDatas][1][Quality]=40
 
 `InitRowDatas` 已配置专用模型绑定器，可将上述扁平化键还原为行对象集合；也支持直接将完整 JSON 数组作为该字段的值。若接口使用 `application/json` 提交，则按普通 JSON 数组传递即可。
 
-### 3.5 DataGridModel JSON 示例
+### 3.5 分组设置 `grouping`
+
+`grouping` 对应后端的 `GroupingOptions`。当该属性不为 `null` 时，`DataGridModel` 转换为表格控件模型时会传递为 `GroupingOptions`，jqGrid 初始化时会启用 `grouping: true` 并使用该对象作为 `groupingView`。
+
+使用分组至少应提供非空的 `groupField`。分组字段必须是 jqGrid `colModel.name` 中实际存在的字段名，并与实际列名保持完全一致（包括大小写）。多级分组时，下列数组按相同索引一一对应，建议长度与 `groupField` 保持一致。
+
+| 字段 | 类型/默认值 | 说明 |
+| --- | --- | --- |
+| `groupField` | `string[]`，默认 `[]` | 分组字段数组。第一个元素为一级分组字段，后续元素依次为二级、三级分组字段。为空时 jqGrid 不启用分组。 |
+| `groupColumnShow` | `bool[]`，默认 `[true]` | 是否显示对应分组字段所在的数据列。`false` 时仍按该字段分组，但隐藏原始数据列。 |
+| `groupText` | `string[]`，默认 `["<b style='display: inline-block;width: 130px;'>{0}</b>"]` | 分组标题模板；`{0}` 会替换为分组值。模板可包含 HTML，因此只能由可信的页面配置提供，不能拼接未转义的用户输入。 |
+| `groupOrder` | `string[]`，默认 `["asc"]` | 各分组层级的排序方向；使用 `"asc"` 或 `"desc"`。 |
+| `groupSummary` | `bool[]`，默认 `[true]` | 是否显示对应分组的汇总区域。列本身还需要配置 jqGrid 的 `summaryType` 等聚合规则；本字段只控制分组汇总的显示。 |
+| `groupSummaryPos` | `string[]?`，默认 `null` | 分组汇总显示位置；可使用 `"header"` 或 `"footer"`。未传入对应项时 jqGrid 默认使用 `"footer"`。 |
+| `groupCollapse` | `bool`，默认 `false` | 初始加载时是否折叠各分组。`true` 时用户可再通过分组标题展开。 |
+
+示例：按 `productCategory` 分组，保留分组列并在每个分组底部显示汇总。
+
+```jsonc
+"grouping": {
+  "groupField": ["productCategory"],
+  "groupColumnShow": [true],
+  "groupText": ["<b>{0}</b>"],
+  "groupOrder": ["asc"],
+  "groupSummary": [true],
+  "groupSummaryPos": ["footer"],
+  "groupCollapse": false
+}
+```
+
+多级分组示例：
+
+```jsonc
+"grouping": {
+  "groupField": ["departmentName", "employeeType"],
+  "groupColumnShow": [false, true],
+  "groupText": ["部门：{0}", "人员类型：{0}"],
+  "groupOrder": ["asc", "desc"],
+  "groupSummary": [true, false],
+  "groupSummaryPos": ["footer", "footer"],
+  "groupCollapse": true
+}
+```
+
+### 3.6 DataGridModel JSON 示例
 
 ```jsonc
 {
@@ -242,11 +288,20 @@ subGrids[0][initRowDatas][1][Quality]=40
   "orderbyAsc": null,
   "orderBy": "ProductName asc",
   "orderbyDesc": null,
-  "showSummaryFooter": true
+  "showSummaryFooter": true,
+  "grouping": {
+    "groupField": ["ProductName"],
+    "groupColumnShow": [true],
+    "groupText": ["<b>{0}</b>"],
+    "groupOrder": ["asc"],
+    "groupSummary": [true],
+    "groupSummaryPos": ["footer"],
+    "groupCollapse": false
+  }
 }
 ```
 
-### 3.6 DataGridModel 使用建议
+### 3.7 DataGridModel 使用建议
 
 - `ctrlId` 与 `table` 是后端必填属性；作为 `subGrids` 项时还应提供 `title`。
 - 如果表格作为主表子表使用，设置 `isSubGrid = true`；此时可使用主表主键关联的默认过滤条件，也可根据业务传入 `filters` 覆盖/补充条件。
@@ -256,6 +311,7 @@ subGrids[0][initRowDatas][1][Quality]=40
 - 如果是后台管理类表格，可优先考虑 `operationButtons = 285` 或 `8477`。
 - 如果只是展示列表，可将 `operationButtons = 0`。
 - 如果需要汇总金额、数量等数据，可设置 `showSummaryFooter = true`。
+- 如果需要按一个或多个列折叠展示数据，设置 `grouping`；`groupField` 必须对应表格实际字段名，且分组汇总还需要为参与汇总的列配置 `summaryType`。
 
 ## 4. 枚举说明
 
@@ -397,6 +453,6 @@ subGrids[0][initRowDatas][1][Quality]=40
 - 表单当前是新增、编辑还是查看。
 - 表格显示哪些工具栏按钮。
 - 一个主表下挂多少个子表，以及子表如何编辑和展示。
-- 独立表格如何分页、搜索、编辑、汇总和排序。
+- 独立表格如何分页、搜索、编辑、汇总、分组和排序。
 
 在接口联调中，推荐优先使用本文档中的 JSON 模板作为起点，根据实际业务表名、列名和字段控制规则进行调整。
