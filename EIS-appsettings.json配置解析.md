@@ -246,12 +246,59 @@ $env:Thirdparty__Quartz__ConnectionString = '<由部署密钥提供的 SQL Serve
 | `Console` | 输出至控制台。 | `theme`、`outputTemplate` |
 | `BatchEmail` | 批量发送错误告警邮件。 | `restrictedToMinimumLevel`、`outputTemplate` |
 | `Database` | 将告警日志写入数据库。 | `restrictedToMinimumLevel`、`outputTemplate` |
+| `UserAudit` | 将用户操作审计批量写入主业务库的 `FapUserAuditLog`。 | `restrictedToMinimumLevel`、`batchPostingLimit`、`periodSeconds` |
 | `File` | 写入滚动文件日志。 | `path`、`rollingInterval`、`retainedFileCountLimit` |
 | `Seq` | 发送日志到 Seq 服务。 | `serverUrl`、`apiKey`、`eventBodyLimitBytes` |
 
 - `BatchEmail` 要同时配置 `App:Administrator` 和 `MailKit`，否则没有可用的告警收件人或 SMTP 配置。
 - `File.path` 的目录必须对应用进程可写；示例按天滚动并保留 31 个文件。
 - `Seq.apiKey` 属于机密信息，应使用环境变量或密钥库覆盖。
+
+#### `Serilog` 用户审计配置
+
+主站在 `AddSerilogLogging` 中注册 `UserAudit` 输出通道，使用独立数据库连接批量写入 `FapUserAuditLog`。它与 `Database` 告警通道用途不同，连接通过 `IConnectionFactory.CreateConnection()` 获取，使用主业务数据库，不使用 `Thirdparty.Quartz`。
+
+在现有 `Serilog.WriteTo` 数组中增加以下 `UserAudit` 项即可配置审计输出参数。下面展示完整的最小示例；合并时保留现有的其他输出通道和日志级别覆盖配置：
+
+```json
+{
+  "Serilog": {
+    "MinimumLevel": {
+      "Default": "Information"
+    },
+    "WriteTo": [
+      {
+        "Name": "UserAudit",
+        "Args": {
+          "restrictedToMinimumLevel": "Information",
+          "batchPostingLimit": 20,
+          "periodSeconds": 10
+        }
+      }
+    ]
+  }
+}
+```
+
+| 参数 | 默认值 | 说明 |
+| --- | --- | --- |
+| `Args.restrictedToMinimumLevel` | `Information` | 审计通道接收的最低日志级别，例如 `Information`、`Warning`、`Error`。普通请求完成日志通常为 `Information`，提高到 `Warning` 会过滤正常操作审计。 |
+| `Args.batchPostingLimit` | `20` | 每批最多写入的事件数量，小于 `1` 时按 `1` 处理。 |
+| `Args.periodSeconds` | `10` | 批处理周期，单位为秒，小于 `1` 时按 `1` 处理。 |
+
+**当前没有 `UserAudit.Enabled` 开关。** 主站通过代码注册审计通道，即使没有配置 `WriteTo` 中的 `UserAudit` 项，也会按默认参数运行；删除该配置项不会关闭审计。`outputTemplate` 不控制审计表字段，队列上限目前由代码固定为 `10000`。
+
+Serilog 全局最低级别和适用的 `Override` 同样影响审计：日志如果在进入通道前已被过滤，单独将审计通道设为 `Information` 不能恢复这些事件。需要记录普通操作时，应确保请求完成日志允许以 `Information` 输出。
+
+审计内容与控制方式：
+
+- 只有带 `UserAudit=true` 标记的事件会写入，`IgnoreUserAudit=true` 优先排除。默认 MVC 过滤器为已认证用户的操作生成标记；登录、登出等认证入口显式记录实际认证结果，普通 GET 登录页和 Cookie 恢复不作为登录事件。
+- 控制器方法可使用 `[UserAudit]` 声明事件类型、描述、模块和业务对象参数路径。例如 `[UserAudit("Approve", "审批单据", TableNameArgument = "model.TableName", FidArgument = "model.Fid")]`。`EventTypeArgument` 可从字符串或枚举参数读取动态事件类型。
+- 使用 `[IgnoreUserAudit]` 排除控制器或方法的审计，并保留普通请求诊断。方法上的 `[UserAudit]` 可覆盖控制器上的忽略设置；方法同时声明两种特性时，以忽略为准。在线用户轮询应排除，`/onlinehub` 事件在审计通道中也会被过滤。
+- 审计记录包含 UTC 事件时间、操作人、租户、模块、业务表/记录标识、结果、来源 IP、请求路径和耗时等字段；操作人信息在动作执行前采集，避免登出后丢失身份。
+- `ExtraData` 只保存经过动作过滤器清理的参数；密码、Token、密钥、验证码、连接串等按字段名过滤，文件和流等参数跳过。不将 QueryString、SQL 分析信息、任意日志属性或渲染后的异常消息写入审计表。业务新增敏感参数时仍需核查过滤规则。
+
+审计采用内存队列批处理，首条事件不立即写入；写入是尽力而为，不与业务事务绑定，也不是持久化消息队列。进程异常退出、队列达到上限或数据库不可用时不能保证记录完整。部署时应确认 `FapUserAuditLog` 表已准备、主库账号具备写入权限，并验证实际操作能生成记录。
 
 ### 5.2 邮件：`MailKit`
 
