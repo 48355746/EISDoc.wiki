@@ -5,6 +5,9 @@
 本文根据以下源码整理：
 
 - `samples/Eis.WebHost/wwwroot/Scripts/Controls/dataForm.js`
+- `samples/Eis.WebHost/Areas/Basis/Views/Component/DataForm.cshtml`（表单及子表整体加载完成通知）
+- `samples/Eis.WebHost/wwwroot/Scripts/Controls/dataGrid.js`（子表首次加载完成标记）
+- `src/Eis.AspNetCore/Controls/DataForm/Template/FormJavaScript.tt`、`FormViewJavascript.tt`（编辑、查看表单的初始化）
 
 整理范围包含：
 
@@ -20,7 +23,7 @@
 
 ## 2. 分类总览
 
-按用途看，`dataForm.js` 的接口大致分成 9 组：
+按用途看，`dataForm.js` 的接口大致分成 10 组：
 
 1. `jquery.validate` 自定义校验器
 2. 动态校验规则扩展
@@ -273,7 +276,7 @@ $frm.loadSubGrid("合同明细", {
 
 ## 6. 控件注册（批量初始化）
 
-这一组方法挂在表单对象上，通常在 `onFormLoadedEvent` 中由框架自动调用，也可手动触发对特定控件类型的初始化。
+这一组方法挂在表单对象上，由表单初始化脚本根据控件类型自动调用，执行时间早于 `formLoadedEvent`。通常不需要在 `onFormLoadedEvent` 中重复注册；动态追加控件后，可手动调用对应类型的初始化方法。
 
 | 方法 | 说明 |
 | --- | --- |
@@ -362,7 +365,7 @@ $frm.hideControl("StopReason");
 
 | 方法 | 回调参数 | 说明 |
 | --- | --- | --- |
-| `onFormLoadedEvent(cb)` | `(event, formStatus, isApproval)` | 表单加载完成；`formStatus` 为 `"add"/"edit"/"view"`；`isApproval` 标识是否审批页 |
+| `onFormLoadedEvent(cb)` | `(event, formStatus, isApproval, formData, subGridIds)` | 表单初始化且所有声明的子表首次成功加载后触发一次，详见下文 |
 | `onFormValueChangeEvent(cb)` | `(event, fieldName, fieldType, value, isApproval)` | 表单任意控件值变化（由 `registerAllControlInputChangeEvent` 驱动）；`fieldName` 为 `name` 属性，`fieldType` 为控件类型，`value` 为新值 |
 | `onFormBeforeValideEvent(cb)` | `(event, mainData)` | 保存前、正式校验前拦截；回调返回 `false` 终止流程 |
 | `onFormBeforeSaveEvent(cb)` | `(event, entityData)` | 主表已校验通过、Ajax 保存前拦截；`entityData` 含 `mainData`、`subGridDataList`；返回 `false` 终止流程 |
@@ -375,13 +378,51 @@ $frm.hideControl("StopReason");
 2. `onFormBeforeSaveEvent` 的回调第二参数是完整 `entityData`（含子表）。
 3. 保存成功后框架会触发 `formAfterSaveEvent`，如需监听需直接用 jQuery `on("formAfterSaveEvent", cb)`。
 
-示例：
+### 8.1 `formLoadedEvent` 触发时机
+
+通过 `Component/DataForm.cshtml` 加载主表及子表时，页面会等待以下两个条件同时满足：
+
+1. 主表初始化脚本已经执行，控件注册及表单插件中的事件订阅已经完成。
+2. 页面声明的所有子表均已完成首次成功加载，包括本地数据、空数据和异步返回的数据。
+
+没有子表时，在主表初始化后触发。子表可能在页面开始监听前就已完成加载，框架通过表格的 `initialLoadComplete` 标记识别这种情况，不会漏掉通知。
+
+每次页面加载只触发一次。子表后续翻页、排序、刷新不会再次触发。某个子表请求失败时，不会提前通知整体加载完成；该子表重试成功，且其他子表也已就绪后，才会触发。
+
+等待范围是本次页面声明并存入 `$frm.data("subGridIds")` 的子表。之后通过 `loadSubGrid()` 动态追加的表格不会自动加入本次等待范围。单独渲染 `<data-form>` 的其他页面，也不会仅因订阅此事件而自动获得上述聚合通知。
+
+应在表单插件初始化阶段订阅，例如 `FormEdit`、`FormView` 插件中的 `$frm.onFormLoadedEvent(...)`。事件不缓存、不补发，在整体加载完成后才添加监听，不会收到此前的通知。
+
+### 8.2 加载完成回调参数
+
+| 参数 | 类型 | 说明 |
+| --- | --- | --- |
+| `event` | jQuery 事件对象 | `event.target` 为当前表单 DOM 元素 |
+| `formStatus` | `string` | `"add"`、`"edit"` 或 `"view"`，来自 `$frm.data("formStatus")` |
+| `isApproval` | `boolean` | 由订阅方法根据表单 ID 是否为 `frm-bill-approval` 计算 |
+| `formData` | `object` | 来自 `$frm.data("formData")`，为表单初始化时保存的数据，不是实时收集的当前编辑值 |
+| `subGridIds` | `string[]` | 子表 DOM ID 数组，例如 `["grid-details", "grid-payments"]`；无子表时为 `[]` |
+
+原生 `formLoadedEvent` 的参数为 `(event, formStatus, formData, subGridIds)`；`onFormLoadedEvent` 会在回调第三个位置插入 `isApproval`，已有只接收前两个或前三个参数的回调可以继续使用。
+
+`onFormLoadedEvent` 每次调用都会先移除同名事件监听，再绑定新回调；不要多次调用它来追加多个处理器，可在同一个回调中组织多个初始化操作。
+
+### 8.3 使用示例
 
 ```js
-$frm.onFormLoadedEvent(function (event, formStatus) {
+$frm.onFormLoadedEvent(function (event, formStatus, isApproval, formData, subGridIds) {
+    // 主表控件已初始化，声明的子表也已完成首次数据加载。
     if (formStatus === "add") {
         $frm.fieldCtrl("Code").focus();
     }
+
+    console.log("表单初始数据", formData);
+    console.log("是否审批表单", isApproval);
+    const gridIds = subGridIds || [];
+    gridIds.forEach(function (gridId) {
+        const $grid = $frm.subGrid(gridId);
+        console.log(gridId, $grid.jqGrid("getRowData"));
+    });
 });
 
 $frm.onFormBeforeSaveEvent(function (event, entityData) {
@@ -473,6 +514,7 @@ $subGrid.showGrid();
 | 方法 | 返回值 | 说明 |
 | --- | --- | --- |
 | `subGrid(id)` | `jQuery` | 按 ID 直接返回子表对象（`$("#id")`） |
+| `addSubGrid(id)` | `jQuery` | 将子表 DOM ID 追加到当前表单的 `subGridIds` 数组；重复 ID 自动忽略，支持链式调用 |
 | `getSubTableGrid(gridId)` | `jQuery` | `subGrid()` 的语义化别名 |
 | `hideSubGrid(gid)` | 无 | 隐藏指定子表（委托给 `hideGrid()`） |
 | `showSubGrid(gid)` | 无 | 显示指定子表（委托给 `showGrid()`） |
@@ -482,11 +524,24 @@ $subGrid.showGrid();
 
 说明：
 
-- 表单上通过 `data-sub-grid-ids` 属性存储以逗号分隔的子表 ID 列表，`saveSubGrid/getChildGridData/collectionSubGridDatas` 均依赖该属性。
+- 表单的 `$frm.data("subGridIds")` 保存子表 ID 数组，无子表时为 `[]`（初始 HTML 的 `data-sub-grid-ids` 属性也必须使用 JSON 数组格式），`saveSubGrid/getChildGridData/collectionSubGridDatas` 均依赖该数据。`Component/DataForm.cshtml` 通过 jQuery `.data()` 写入，读取时不要假定 DOM 属性也会同步更新。
+- `addSubGrid(id)` 仅登记已存在的子表，不负责渲染或加载；不会改变本次 `formLoadedEvent` 的初始等待范围。参数使用完整 DOM ID，例如 `grid-details`。
+- `id` 为单个字符串，方法会去掉首尾空白；非字符串、空字符串和纯空白参数会被忽略。登记时按完整 ID 去重，原有子表顺序保持不变，新 ID 追加到数组末尾；尚未设置 `subGridIds` 时自动创建数组。
+
+> **登记后参与保存与数据收集：** 通过 `addSubGrid(id)` 登记的子表，会参与后续 **`saveSubGrid()`、`getChildGridData()` 和 `collectionSubGridDatas()`** 的处理，**各方法原有的校验及筛选规则仍然生效**。
+>
+> **支持链式登记：** 方法返回当前 jQuery 表单集合，可以连续调用以登记多个子表，例如 `$frm.addSubGrid("grid-details").addSubGrid("grid-payments")`。
 
 示例：
 
 ```js
+// 在子表创建完成后登记完整 DOM ID。
+$frm.addSubGrid("grid-details").addSubGrid("grid-payments");
+$frm.addSubGrid("grid-details"); // 重复登记会被忽略。
+
+console.log($frm.data("subGridIds"));
+// 原先无子表时，结果为 ["grid-details", "grid-payments"]。
+
 $frm.hideSubGrid("grid-details");
 $frm.showSubGrid("grid-details");
 
