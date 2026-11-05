@@ -201,7 +201,7 @@ var $frm = $("#frm-user");
 3. 调用 `collectionFromData()` 收集数据
 4. 触发 `formBeforeValideEvent`（返回 `false` 则中断）
 5. 脏数据判断（主表 + 子表），无变化则直接返回 `{ success: true, nochange: true }`
-6. 调用 `saveSubGrid()` 保存子表，失败则中断
+6. 调用 `saveSubGrid()` 保存子表，失败则恢复控件状态、触发 `formSubGridValidationFailedEvent` 并返回 `false`
 7. 触发 `formBeforeSaveEvent`（返回 `false` 则中断）
 8. 同步 Ajax POST `/basis/api/core/saveform`，成功后触发 `formAfterSaveEvent`
 
@@ -222,9 +222,56 @@ $frm.temporarySave(function (rv) {
 
 | 方法 | 参数 | 说明 |
 | --- | --- | --- |
-| `addTooltip(msg)` | `string` | 在表单末尾追加自定义说明/提示 HTML，自适应移动端与 PC 端布局 |
+| `addTooltip(msg, title)` | `string\|string[]`, `string?` | 在表单末尾追加注意事项；支持自定义标题，数组使用 `ul/li` 列表，自动适配表格列数和移动端布局 |
 | `loadSubGrid(title, gridModel, loadedCallback)` | `string`, `DataGridModel`, `function?` | 在表单容器下方追加一个子表格（带标题），并触发加载回调 |
-| `loadHtml(title, html)` | `string`, `string` | 在表单容器下方追加自定义 HTML 内容块（带标题） |
+| `loadHtml(title, html)` | `string`, `string` | 在表单容器下方追加自定义 HTML；标题非空时使用 `widget-box` 包裹，标题放入 `widget-header`，内容放入 `widget-body`；无标题时直接追加内容块 |
+
+#### `addTooltip(msg, title)` 参数详解
+
+```js
+$frm.addTooltip(msg, title);
+```
+
+| 参数 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `msg` | `string\|string[]` | 是 | 单条提示文字或可信 HTML；数组中的每项显示为一个 `li`，保留传入顺序 |
+| `title` | `string` | 否 | 提示标题，按纯文本展示；省略或传入空字符串时默认为“注意事项” |
+
+返回当前 jQuery 集合，支持链式调用。需要多语标题时，由调用方传入已本地化的 `title`。
+
+展示与插入规则：
+
+1. 字符串显示为普通正文；数组使用 `ul.form-notice-list`，每条信息对应一个 `li`。字符串中的换行符不会自动转换为列表，多条说明请使用数组。
+2. 忽略 `null`、`undefined` 和纯空白消息；过滤后没有内容时，不插入提示块。
+3. 在每个 `.form-container` 的直属表格末尾追加一个提示行；提示单元格按表格实际列数设置 `colspan`，不再固定为 3 列，也不会向嵌套表格重复插入。存在多个 `tbody` 时，追加到最后一个。
+4. `.form-container` 没有直属表格时，直接在容器末尾追加提示块；也支持对 `.form-container` 自身调用此方法。
+5. 使用 `ace.css` 中的公共 `.form-notice.form-notice--guidance.form-notice--warning` 样式。移动端提示行全宽显示，正文自动换行，并保留左右留白和列表条目间距。
+6. 重复调用会追加新的提示块，不会替换已有内容或自动去重。
+
+示例：
+
+```js
+// 单条提示，使用默认标题“注意事项”
+$frm.addTooltip("提交前请核对申请信息。");
+
+// 多条提示，使用 ul/li 列表
+$frm.addTooltip([
+    "公章：贷款、签证等相关证明。",
+    "人事章：非贷款、非签证用途的证明。",
+    "包含法人章时，请用中、日双语填写用章事由。"
+]);
+
+// 自定义标题
+$frm.addTooltip([
+    "请填写完整的申请事由。",
+    "请上传所需附件。"
+], "填写须知");
+
+// 兼容原有可信 HTML 正文
+$frm.addTooltip("请先阅读<strong>办理要求</strong>，再提交申请。", "办理说明");
+```
+
+`msg` 正文按 HTML 插入，勿直接拼接未经处理的用户输入；`title` 使用文本方式写入，不解析 HTML。
 
 #### `loadSubGrid` 参数详解
 
@@ -253,7 +300,7 @@ $frm.temporarySave(function (rv) {
 示例：
 
 ```js
-$frm.addTooltip("<span class='text-warning'>提交后不可撤回</span>");
+$frm.addTooltip("提交后不可撤回");
 $frm.loadHtml("补充说明", "<p>请认真核对所有信息后再提交</p>");
 
 $frm.loadSubGrid("合同明细", {
@@ -369,6 +416,7 @@ $frm.hideControl("StopReason");
 | `onFormValueChangeEvent(cb)` | `(event, fieldName, fieldType, value, isApproval)` | 表单任意控件值变化（由 `registerAllControlInputChangeEvent` 驱动）；`fieldName` 为 `name` 属性，`fieldType` 为控件类型，`value` 为新值 |
 | `onFormBeforeValideEvent(cb)` | `(event, mainData)` | 保存前、正式校验前拦截；回调返回 `false` 终止流程 |
 | `onFormBeforeSaveEvent(cb)` | `(event, entityData)` | 主表已校验通过、Ajax 保存前拦截；`entityData` 含 `mainData`、`subGridDataList`；返回 `false` 终止流程 |
+| `onFormSubGridValidationFailedEvent(cb)` | `(event, entityData)` | `formSave()` 中 `saveSubGrid()` 返回 `false` 后触发一次；控件状态已恢复，`entityData` 为本次收集的数据；回调返回值不改变保存失败结果 |
 | `onFormBeforeSubmitEvent(cb)` | `(event, billData)` | 提交单据前；`billData` 含 `formData` 及以子表名为 key 的子表数组 |
 | `onApprovalEvent(cb)` | `(event, actionData)` | 审批动作事件（工作流场景） |
 
@@ -432,6 +480,29 @@ $frm.onFormBeforeSaveEvent(function (event, entityData) {
     }
 });
 ```
+
+### 8.3 子表保存校验失败通知
+
+在表单插件初始化阶段注册：
+
+```js
+$frm.onFormSubGridValidationFailedEvent(function (event, entityData) {
+    $.warningMsg("子表校验未通过，请检查后重新保存");
+});
+```
+
+当 `formSave()` 调用 `saveSubGrid()` 返回 `false` 时，先恢复控件原有的 `disabled/readonly` 状态，再触发 `formSubGridValidationFailedEvent`。每次保存失败只通知一次，不会按失败行数重复通知；随后 `formSave()` 返回 `false`，不再执行主表保存请求。回调返回值不改变此结果。
+
+回调参数：
+
+| 参数 | 说明 |
+| --- | --- |
+| `event` | jQuery 事件对象，`event.target` 为当前表单 DOM 元素 |
+| `entityData` | 本次保存前收集的数据，含 `mainData`、`subGridDataList`；不包含失败子表或失败行清单 |
+
+部分子表行可能已保存成功，此事件不表示已保存的数据会回滚。直接调用 `saveSubGrid()`、主表校验失败或其他保存阶段中断时，不触发此事件。
+
+注册方法支持链式调用；重复注册会先移除同名监听，再绑定新回调。多个处理逻辑应组织在同一个回调中。`JavascriptTemplate.tt` 的表单编辑模板已提供该事件的注册骨架及说明。
 
 ## 9. 单控件 UI 与交互增强
 
