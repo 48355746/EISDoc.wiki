@@ -4,15 +4,17 @@
 
 ## 1. 适用模型
 
-- `src/Eis.AspNetCore/ViewModel/DataFormModel.cs:10`
-- `src/Eis.AspNetCore/ViewModel/DataGridModel.cs:10`
-- `src/Eis.AspNetCore/Controls/DataForm/DataFormOptions.cs:53`
-- `src/Eis.AspNetCore/Controls/JqGrid/Enums/OperationButtons.cs:12`
+- [DataFormModel.cs](../src/Eis.AspNetCore/ViewModel/DataFormModel.cs)
+- [DataGridModel.cs](../src/Eis.AspNetCore/ViewModel/DataGridModel.cs)
+- [FormStatus](../src/Eis.AspNetCore/Controls/DataForm/DataFormOptions.cs)
+- [RowSaveModel](../src/Eis.AspNetCore/Controls/JqGrid/Enums/RowSaveModel.cs)
+- [OperationButtons](../src/Eis.AspNetCore/Controls/JqGrid/Enums/OperationButtons.cs)
 
 其中：
 - `DataFormModel`：用于描述主表单。
 - `DataGridModel`：用于描述表格配置，可单独使用，也可作为 `DataFormModel.subGrids` 的元素使用。
 - `FormStatus`：表单状态枚举，常用值为 `Add`、`Edit`、`View`。
+- `RowSaveModel`：行保存方式枚举，取值为 `Server`、`Client`，对应 `DataGridModel.saveModel`。
 - `OperationButtons`：表格工具栏/操作按钮枚举，支持位运算组合。
 
 ## 2. DataFormModel 说明
@@ -29,27 +31,31 @@
 
 ### 2.2 关键字段说明
 
-- `ctrlId`：表单控件唯一标识。
-- `formStatus`：表单状态，推荐使用 `Add` / `Edit` / `View`。
-- `fid`：主表数据主键。
-- `tableName`：主表表名。
-- `colNames`：需要显示或处理的列，逗号分隔。
-- `isDesensitization`：是否脱敏。
-- `showGroups`：是否显示分组。
-- `timePoint`：历史时刻，适合历史版本查看场景。
-- `readonlyCols`：只读列。
-- `disabledCols`：禁用列。
-- `editableCols`：可编辑列。
-- `hiddenCols`：隐藏列。
-- `requiredCols`：必填列。
-- `showableCols`：可见列。
-- `defaultData`：默认值字典。
-- `hasSubTable`：是否自动加载系统配置的子表。
-  - 当 `hasSubTable = true` 时，系统配置里的子表会自动加入 `subGrids`。
-  - 当 `hasSubTable = false` 时，不会自动追加系统配置子表，但仍然会加载 `subGrids` 中已经显式配置的表格。
-  - 因此，`hasSubTable` 控制的是“是否自动补充系统配置子表”，不是“是否允许使用 `subGrids`”。
-- `isTab`：子表是否按 Tab 页签方式展示。
-- `subGrids`：子表集合，每一项都是一个 `DataGridModel`。
+| 字段 | 类型/默认值 | 说明 |
+| --- | --- | --- |
+| `ctrlId` | `string`，必填 | 表单控件唯一标识，模型使用 `required`。 |
+| `formStatus` | `FormStatus`，未赋值为 `0` | 应明确传入 `Add` / `Edit` / `View`；`0` 不是有效的枚举成员。 |
+| `id` | `long?`，默认 `null` | 主表数值主键。编辑、查看时 `id` 与 `fid` 至少提供一个；同时提供时，当前表单入口优先按 `id` 查询。大整数应按项目约定用字符串传递，避免 JavaScript 精度损失。 |
+| `fid` | `string?`，默认 `null` | 主表记录的业务唯一标识；按 `fid` 查询时使用，也用于子表关联。 |
+| `tableName` | `string`，必填 | 主表表名，模型使用 `required`。 |
+| `colNames` | `string`，默认 `"*"` | 需要处理的列，逗号分隔；`"*"` 使用默认列集。 |
+| `isDesensitization` | `bool`，默认 `true` | 是否脱敏。 |
+| `showGroups` | `bool`，默认 `true` | 是否显示表单分组。 |
+| `timePoint` | `long?`，默认 `null` | 历史时刻，适合支持历史追踪的数据表。 |
+| `readonlyCols` | `List<string>`，默认 `[]` | 按查看模式呈现、不能编辑的列。 |
+| `disabledCols` | `List<string>`，默认 `[]` | 编辑状态下禁用的列。 |
+| `editableCols` | `List<string>`，默认 `[]` | 可编辑列。 |
+| `hiddenCols` | `List<string>`，默认 `[]` | 隐藏列。 |
+| `requiredCols` | `List<string>`，默认 `[]` | 必填列。 |
+| `showableCols` | `List<string>`，默认 `[]` | 可见列。 |
+| `defaultData` | `IDictionary<string, object?>?`，默认 `null` | 新增表单的默认值字典，值可为字符串、数值、布尔值、对象、数组或 `null`；当前表单入口仅在 `formStatus = "Add"` 时应用。 |
+| `hasSubTable` | `bool`，默认 `false` | 是否自动加载元数据配置的子表，不影响显式配置的 `subGrids`。 |
+| `isTab` | `bool`，默认 `true` | 子表是否按 Tab 页签展示。 |
+| `subGrids` | `List<DataGridModel>`，默认 `[]` | 显式配置的子表集合；每一项都是一个 `DataGridModel`。 |
+
+`hasSubTable = true` 时，系统配置的子表会与显式 `subGrids` 一起加入最终展示列表；`false` 时只加载显式配置。配置同一子表时应避免重复加入。
+
+`id` 与 `fid` 的查询选择不等于子表关联：当前自动子表及默认子表过滤仍使用传入的 `fid`。需要关联子表时应同时提供正确的 `fid`，或显式配置子表 `filters`。
 
 ### 2.3 DataFormModel JSON 示例
 
@@ -59,6 +65,7 @@
 {
   "ctrlId": "frmContract", // 表单控件ID，前端用于区分当前表单实例
   "formStatus": "Edit", // 表单状态：Add / Edit / View
+  "id": null, // 数值主键；本例按 fid 查询
   "fid": "8a7f3c1d9e6b4a2f", // 主表数据主键ID
   "tableName": "AppContract", // 主表表名
   "colNames": "ContractNo,ContractName,CustomerName,SignDate,Amount,Remark", // 需要处理的列，逗号分隔；默认可为 "*"
@@ -73,7 +80,7 @@
   "showableCols": ["ContractNo", "ContractName", "CustomerName", "SignDate", "Amount", "Remark"], // 可显示列
   "defaultData": {
     "SignDate": "2026-06-18",
-    "Amount": "0",
+    "Amount": 0,
     "Remark": ""
   },
   "hasSubTable": true, // true 时系统配置的子表会自动加入 subGrids；false 时仍会加载 subGrids 中手工配置的表格
@@ -89,12 +96,12 @@
       "multiSelection": false,
       "showSearchBar": false,
       "showPager": true,
-      "shrink": true, // true 时表格宽度自适应
+      "shrink": true, // 列宽随表格宽度按比例调整
       "rows": 10,
       "reportGridUid": null,
       "operationButtons": 285,
       "rowEdit": true,
-      "gridStatus": "Edit",
+      "saveModel": "Server",
       "isSubGrid": true,
       "hasOperCol": true,
       "defaultData": {
@@ -102,7 +109,7 @@
         "Price": "0",
         "TotalAmount": "0"
       },
-      "initRowDatas": null, // 仅 rowEdit=true 且 gridStatus="Add" 时使用；初始行对象数组
+      "initRowDatas": null, // rowEdit=true 时可预置初始行，通常配合 saveModel="Client"
       "readonlyCols": [],
       "disabledCols": [],
       "editableCols": ["ProductName", "Spec", "Qty", "Price", "TotalAmount"],
@@ -144,43 +151,42 @@
 
 | 字段 | 类型/默认值 | 说明 |
 | --- | --- | --- |
-| `title` | `string?` | 表格标题；当表格作为 `DataFormModel.subGrids` 中的表单子表时或多表Tab布局时为必填。 |
-| `description` | `string?` | 表格描述，用于补充标题或业务用途说明。 |
+| `title` | `string?`，默认 `null` | 表格标题；当表格作为 `DataFormModel.subGrids` 中的表单子表时或多表Tab布局时为必填。 |
+| `description` | `string?`，默认 `null` | 表格描述，用于补充标题或业务用途说明。 |
 | `ctrlId` | `string`，必填 | 表格控件唯一标识。后端模型使用 `required`，前端配置必须传入。 |
 | `table` | `string`，必填 | 表格数据来源表名。后端模型使用 `required`，前端配置必须传入。 |
 | `columns` | `string`，默认 `"*"` | 需要显示或处理的列，多个列以逗号分隔；`"*"` 表示按默认列集处理。 |
-| `filters` | `MvcFilters?` | 数据过滤条件。`isSubGrid = true` 时，默认过滤条件为“主表主键列 = 主表主键值”；其他场景可以传入自定义过滤条件。具体结构见 [jqGrid `filters` 过滤条件说明](jqgrid-filter.md)。 |
+| `filters` | `MvcFilters?`，默认 `null` | 数据过滤条件。表单内 `isSubGrid = true` 且未提供过滤器时，按元数据关联列自动补充“子表关联列 = 主表 fid”；显式传入时使用该过滤器，不再自动补充关联条件。具体结构见 [jqGrid `filters` 过滤条件说明](jqgrid-filter.md)。 |
 | `multiSelection` | `bool`，默认 `false` | 是否允许多选。 |
 | `showSearchBar` | `bool`，默认 `false` | 是否显示搜索栏。 |
-| `showPager` | `bool?` | 是否显示分页栏；未设置时由控件默认行为决定。 |
-| `shrink` | `bool?` | 是否启用表格宽度自适应；`true` 表示表格宽度自适应。 |
+| `showPager` | `bool?`，默认 `null` | 是否显示分页栏；未设置时由控件默认行为决定。 |
+| `shrink` | `bool?`，默认 `null` | 对应 jqGrid `shrinkToFit`，控制列宽是否随表格宽度按比例调整；不负责绑定容器或 Tab 切换的宽度事件。 |
 | `rows` | `int`，默认 `10` | 每页行数。 |
-| `reportGridUid` | `string?` | `apppagegrid` 的报表配置 UID；存在时会从对应报表设置的 `datasql` 取数。 |
+| `reportGridUid` | `string?`，默认 `null` | `apppagegrid` 的报表配置 UID；存在时会从对应报表设置的 `datasql` 取数。 |
 | `operationButtons` | `OperationButtons`，默认 `None` | 操作按钮配置，支持位运算组合，详见本文 [OperationButtons](#42-operationbuttons)。 |
 | `rowEdit` | `bool`，默认 `false` | 编辑方式：`true` 为点击行进入行内编辑；`false` 为弹窗编辑。 |
-| `gridStatus` | `FormStatus?` | 表格状态：`Add` / `Edit` / `View`。当 `rowEdit = true` 时，此值还决定 `RowSaveModel` 的保存模式：`Add` 使用 `Client`，`Edit` 使用 `Server`。 |
-| `isSubGrid` | `bool?` | 是否为表单子表模式；单表模式无需设置。 |
-| `hasOperCol` | `bool?` | 是否包含操作列。 |
-| `defaultData` | `Dictionary<string, string>?` | 新增记录时的默认字段值。 |
-| `initRowDatas` | `List<JsonElement>?` | 初始行数据，仅在 `rowEdit = true` 且 `gridStatus = "Add"` 时使用。值为行对象数组，详见 [3.4 初始行数据](#34-初始行数据-initrowdatas)。 |
-| `readonlyCols` | `IList<string>` | 查看/非编辑状态显示的列。 |
-| `disabledCols` | `IList<string>` | 编辑状态下以 Disabled 方式处理的列。 |
-| `editableCols` | `IList<string>` | 可编辑列。 |
-| `hiddenCols` | `IList<string>` | 隐藏列。 |
-| `requiredCols` | `IList<string>` | 必填列。 |
-| `showableCols` | `IList<string>` | 可见列。 |
-| `orderbyAsc` | `string?` | 升序排序列，多个列以逗号分隔。 |
-| `orderBy` | `string?` | 混合排序表达式，多个列以逗号分隔；格式为 `列名 asc/desc`，如 `"Name asc,Age desc"`。 |
-| `orderbyDesc` | `string?` | 降序排序列，多个列以逗号分隔。 |
+| `saveModel` | `RowSaveModel?`，默认 `null` | 行内编辑的保存方式：`Client` 在客户端暂存，作为表单子表时与主表一起提交；`Server` 将行修改提交服务端。`rowEdit = true` 时传递给控件；未指定时，当前行内编辑默认使用 `Server`。 |
+| `isSubGrid` | `bool?`，默认 `null` | 是否为表单子表模式；单表模式无需设置。 |
+| `hasOperCol` | `bool?`，默认 `null` | 是否包含操作列。 |
+| `defaultData` | `Dictionary<string, string>?`，默认 `null` | 新增记录时的默认字段值，值为字符串；与主表 `defaultData` 的对象类型不同。 |
+| `initRowDatas` | `List<JsonElement>?`，默认 `null` | 初始行对象数组，在 `rowEdit = true` 的行内编辑模式下使用。当前实现不再检查 `gridStatus`，详见 [3.4 初始行数据](#34-初始行数据-initrowdatas)。 |
+| `readonlyCols` | `IList<string>`，默认 `[]` | 按查看模式呈现、不能编辑的列。 |
+| `disabledCols` | `IList<string>`，默认 `[]` | 编辑状态下以 Disabled 方式处理的列。 |
+| `editableCols` | `IList<string>`，默认 `[]` | 可编辑列。 |
+| `hiddenCols` | `IList<string>`，默认 `[]` | 隐藏列。 |
+| `requiredCols` | `IList<string>`，默认 `[]` | 必填列。 |
+| `showableCols` | `IList<string>`，默认 `[]` | 可见列。 |
+| `orderbyAsc` | `string?`，默认 `null` | 升序排序列，多个列以逗号分隔。 |
+| `orderBy` | `string?`，默认 `null` | 混合排序表达式，多个列以逗号分隔；格式为 `列名 asc/desc`，如 `"Name asc,Age desc"`。 |
+| `orderbyDesc` | `string?`，默认 `null` | 降序排序列，多个列以逗号分隔。 |
 | `showSummaryFooter` | `bool`，默认 `false` | 是否在 Footer 显示全表聚合统计。 |
-| `grouping` | `GroupingOptions?` | 行分组配置。非 `null` 时后端将其转换为 jqGrid 的 `grouping: true` 与 `groupingView`；详见 [3.5 分组设置](#35-分组设置-grouping)。 |
+| `grouping` | `GroupingOptions?`，默认 `null` | 行分组配置。非 `null` 时后端将其转换为 jqGrid 的 `grouping: true` 与 `groupingView`；详见 [3.5 分组设置](#35-分组设置-grouping)。 |
 
 ### 3.4 初始行数据 `initRowDatas`
 
-`initRowDatas` 用于在新增状态预先写入多条表格行。只有同时满足以下条件时才使用：
+`initRowDatas` 用于预置多条表格行。当前转换代码会传递非空数组，模板在 `rowEdit = true` 时使用；不会检查表单是否为新增状态。模型中的旧注释仍提及 `GridStatus`，但当前 `DataGridModel` 已没有该属性。
 
-1. `rowEdit = true`；
-2. `gridStatus = "Add"`。
+新增主表的子表通常同时设置 `saveModel = "Client"`，将初始行留在客户端并随主表提交。不要在会反复加载既有数据的表格上重复配置同一批初始行。
 
 每一项都是一个行对象，属性名使用表格列名。例如，下面配置会创建两条初始明细：
 
@@ -189,7 +195,7 @@
   "ctrlId": "gridTestSub",
   "table": "FapTestDemoChild",
   "rowEdit": true,
-  "gridStatus": "Add",
+  "saveModel": "Client",
   "initRowDatas": [
     { "Quality": 30, "Remark": "第一条初始数据" },
     { "Quality": 40, "Remark": "第二条初始数据" }
@@ -265,12 +271,12 @@ subGrids[0][initRowDatas][1][Quality]=40
   "multiSelection": false, // 是否允许多选
   "showSearchBar": false, // 是否显示搜索栏
   "showPager": true, // 是否显示分页栏
-  "shrink": true, // true=表格宽度自适应
+  "shrink": true, // 列宽随表格宽度按比例调整
   "rows": 10, // 每页显示行数
   "reportGridUid": null, // 报表配置UID
   "operationButtons": 285, // CRUD = Search + Add + Edit + Delete + View
   "rowEdit": true, // true=行内编辑，false=弹窗编辑
-  "gridStatus": "Edit", // 表格状态：Add / Edit / View
+  "saveModel": "Server", // 行保存方式：Client=客户端暂存，Server=服务端保存
   "isSubGrid": true, // 表单子表模式；单表模式无需设置
   "hasOperCol": true, // 是否包含操作列
   "defaultData": {
@@ -278,7 +284,7 @@ subGrids[0][initRowDatas][1][Quality]=40
     "Price": "0",
     "TotalAmount": "0"
   },
-  "initRowDatas": null, // rowEdit=true 且 gridStatus="Add" 时传入初始行对象数组
+  "initRowDatas": null, // rowEdit=true 时传入初始行对象数组，通常配合 saveModel="Client"
   "readonlyCols": [],
   "disabledCols": [],
   "editableCols": ["ProductName", "Spec", "Qty", "Price", "TotalAmount"],
@@ -304,10 +310,10 @@ subGrids[0][initRowDatas][1][Quality]=40
 ### 3.7 DataGridModel 使用建议
 
 - `ctrlId` 与 `table` 是后端必填属性；作为 `subGrids` 项时还应提供 `title`。
-- 如果表格作为主表子表使用，设置 `isSubGrid = true`；此时可使用主表主键关联的默认过滤条件，也可根据业务传入 `filters` 覆盖/补充条件。
-- 如果需要主表内直接编辑子表明细，设置 `rowEdit = true`；新增行编辑使用 `gridStatus = "Add"`，编辑既有数据使用 `gridStatus = "Edit"`。
-- 若要预置多条新增明细，配合 `rowEdit = true`、`gridStatus = "Add"` 和 `initRowDatas` 使用；单行默认值仍使用 `defaultData`。
-- 当容器宽度变化或希望列宽随表格调整时，可设置 `shrink = true`。
+- 如果表格作为主表子表使用，设置 `isSubGrid = true`；不传 `filters` 时按元数据关联列和主表 `fid` 生成过滤器。传入自定义 `filters` 时，应自行包含所需的主子表关联条件。
+- 如果需要主表内直接编辑子表明细，设置 `rowEdit = true`；新增主表的子表通常使用 `saveModel = "Client"`，编辑既有主表的子表通常使用 `saveModel = "Server"`。
+- 若要预置多条新增明细，配合 `rowEdit = true`、`saveModel = "Client"` 和 `initRowDatas` 使用；单行默认值仍使用 `defaultData`。
+- 希望列宽随表格宽度按比例调整时，可设置 `shrink = true`；容器宽度重算仍由 jqGrid 控件的自适应事件负责。
 - 如果是后台管理类表格，可优先考虑 `operationButtons = 285` 或 `8477`。
 - 如果只是展示列表，可将 `operationButtons = 0`。
 - 如果需要汇总金额、数量等数据，可设置 `showSummaryFooter = true`。
@@ -317,17 +323,17 @@ subGrids[0][initRowDatas][1][Quality]=40
 
 ### 4.1 FormStatus
 
-`formStatus` 和 `gridStatus` 推荐使用枚举字符串，便于前后端联调时直接理解含义。
+`DataFormModel.formStatus` 使用 `FormStatus`，推荐传枚举字符串。当前 `DataGridModel` 不含 `gridStatus`；表格行保存方式由 `saveModel` 指定。
 
 可选值如下：
 
-- `Add`：新增
-- `Edit`：编辑
-- `View`：查看
+- `Add = 1`：新增
+- `Edit = 2`：编辑
+- `View = 3`：查看
 
 说明：
-- 如果接口当前返回的是数字，例如 `1`、`2`、`3`，表示后端仍按枚举数值序列化。
-- 如果希望前端直接看到 `Edit` 这类字符串，需要后端启用枚举字符串序列化。
+- 项目 MVC JSON 配置已注册 `JsonStringEnumConverter`，支持枚举字符串；使用其他独立序列化配置时需另行确认。
+- `DataFormModel.formStatus` 未设置时的 CLR 默认值为 `0`，并非 `View`，应显式传入合法状态。
 
 ### 4.2 OperationButtons
 
@@ -336,7 +342,7 @@ subGrids[0][initRowDatas][1][Quality]=40
 这意味着：
 - 可以只传一个值，例如 `4` 表示 `Add`。
 - 也可以把多个按钮按位组合后传数字，例如 `29` 表示 `Search + Add + Edit + Delete`。
-- 如果后端启用了枚举字符串序列化，组合值也可能以字符串形式返回，例如 `"Add, Edit, Delete"`，但当前项目更常见的是传数字值。
+- 项目已启用枚举字符串序列化，可使用 `"CRUD"` 等枚举名称或 `"Add, Edit, Delete"` 等组合字符串；本文保留数字示例便于计算按钮组合。
 
 基础枚举值如下：
 
@@ -364,13 +370,26 @@ subGrids[0][initRowDatas][1][Quality]=40
 - `8477` = `CRUDC` = `CRUD | Copy`
 - `608` = `ImpExp` = `ExportExcel | Import | ExportWord`
 - `8573` = `CRUDEXCEL` = `CRUDC | Import | ExportExcel`
-- `28621` = `All` = `CRUDC | TrackHistory | BatchEdit | ImpExp | File | Chart`
+- `28669` = `All` = `CRUDC | TrackHistory | BatchEdit | ImpExp | File | Chart`（该组合不包含 `Refresh`、`SimpleSearch`）
 
 前端理解方式：
 - 如果 `operationButtons = 0`，表示不显示任何操作按钮。
 - 如果 `operationButtons = 4`，通常表示只显示“新增”。
 - 如果 `operationButtons = 285`，通常表示显示增删改查。
 - 如果 `operationButtons = 8477`，通常表示显示增删改查加复制。
+
+### 4.3 RowSaveModel
+
+`DataGridModel.saveModel` 使用该枚举，与主表的 `formStatus` 分开配置：
+
+| 值 | 数值 | 行为 |
+| --- | --- | --- |
+| `Server` | `0` | 行修改提交服务端；当前行内编辑在 `saveModel = null` 时也使用此模式。 |
+| `Client` | `1` | 行修改暂存在客户端；控件使用本地数据源，作为表单子表时随主表一起提交。 |
+
+显式传入 `subGrids` 的表格通过 `saveModel` 控制保存方式；不要依赖主表 `formStatus` 自动推导。通过 `hasSubTable = true` 自动生成的子表则由系统根据主表状态设置：`Add` 使用 `Client`，`Edit` 使用 `Server`。
+
+当前 `DataGridModel` 已移除 `gridStatus`，旧配置应改传 `saveModel`，并继续用主表的 `formStatus` 控制表单新增、编辑或查看。
 
 ## 5. 常用 OperationButtons 组合速查
 
@@ -420,14 +439,14 @@ subGrids[0][initRowDatas][1][Quality]=40
   - 显示增删改查 + 复制 + Excel 导入导出。
   - 适合后台管理类表格。
 
-- `28621` = `All`
-  - 显示全部按钮。
+- `28669` = `All`
+  - 显示 `All` 枚举组合的按钮，不包含刷新与简单查询。
   - 适合管理员或调试场景，不建议普通业务页面默认使用。
 
 ## 6. 前端使用建议
 
 - 推荐前后端统一采用驼峰命名 JSON。
-- 推荐 `formStatus` 与 `gridStatus` 使用字符串值而不是数字值。
+- 推荐 `formStatus` 与 `saveModel` 使用枚举字符串，例如 `"Add"`、`"Client"`。
 - `operationButtons` 当前更推荐传数字值，因为它是按位组合枚举。
 - 如果需要组合多个操作按钮，请使用枚举值相加后的结果。
 - 如果页面只是查看态，可将 `formStatus` 设置为 `View`。
@@ -440,8 +459,8 @@ subGrids[0][initRowDatas][1][Quality]=40
 如果需要把示例直接提交给接口：
 
 - 删除所有 `//` 注释。
-- 确认后端支持枚举字符串序列化。
-- 如果后端尚未启用枚举字符串序列化，则把 `"Edit"` 改成对应枚举数值。
+- 当前项目已启用枚举字符串序列化；独立接口若使用其他配置，需确认其接受的格式。
+- 如需传数值，`formStatus` 为 `Add=1` / `Edit=2` / `View=3`，`saveModel` 为 `Server=0` / `Client=1`，两者不要混用。
 - `operationButtons` 如果使用组合按钮，建议直接传组合后的数字值。
 
 ## 8. 总结
